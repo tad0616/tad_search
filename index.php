@@ -105,7 +105,8 @@ $xoopsTpl->assign('toolbar', Utility::toolbar_bootstrap($interface_menu, false, 
 $xoopsTpl->assign('now_op', $op);
 $xoopsTpl->assign('tad_search_dirname', $tad_search_dirname);
 $xoopsTpl->assign('session_tad_search_adm', !empty($_SESSION[$tad_search_dirname . '_adm']));
-$xoTheme->addStylesheet(XOOPS_URL . "/modules/{$tad_search_dirname}/css/module.css");
+$css_v = @filemtime(__DIR__ . '/css/module.css') ?: time();
+$xoTheme->addStylesheet(XOOPS_URL . "/modules/{$tad_search_dirname}/css/module.css?v={$css_v}");
 require_once XOOPS_ROOT_PATH . '/footer.php';
 
 /*-----------功能函數區----------*/

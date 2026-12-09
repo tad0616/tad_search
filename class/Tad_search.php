@@ -58,6 +58,8 @@ class Tad_search
         }
 
         $xoopsTpl->assign('all_tad_search', $all_tad_search);
+        $xoopsTpl->assign('item_count', is_array($all_tad_search) ? count($all_tad_search) : 0);
+        $xoopsTpl->assign('BootstrapTable_index', BootstrapTable::render(false, false, true));
 
         //刪除確認的JS（使用 POST 與 XOOPS Token 防止 CSRF）
         $SweetAlert2 = new SweetAlert2();

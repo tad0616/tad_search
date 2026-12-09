@@ -1,285 +1,352 @@
-@import "vtb.css";
+/* tad_search 模組專屬樣式：modern-clean + 深藍綠 Teal (WCAG AAA >= 7:1) */
+/* 所有樣式限定於 .tad-search-wrap，絕不污染全站佈景 */
 
-.c {
-  text-align: center;
-  vertical-align: middle !important;
+.tad-search-wrap {
+  --mod-primary: #0f5257;
+  --mod-primary-hover: #0a3b3f;
+  --mod-panel-bg: #f4f8f9;
+  --mod-border: #d5e2e5;
+  --mod-text: #1c282b;
+  --mod-muted: #475559;
+  --mod-success: #0f5132;
+  --mod-success-hover: #0a3d25;
+  --mod-warning: #ffc107;
+  --mod-warning-hover: #e5ac00;
+  --mod-danger: #8b0000;
+  --mod-danger-hover: #6b0000;
+  --mod-info: #0c5460;
+  --mod-info-hover: #083d46;
+  --mod-hint: #7a2e0e;
+  color: var(--mod-text);
+  line-height: 1.6;
 }
 
-.m {
-  vertical-align: middle !important;
+/* 頁首列（低框線、清晰層級） */
+.tad-search-wrap .ts-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1.25rem;
 }
 
-.nw {
-  white-space: nowrap;
-}
-
-h1.my,
-h2.my,
-h1 > span.my,
-h2 > span.my {
-  padding: 6px;
-  /* 離標題邊框距離 */
-  text-align: left;
-  /* 文字靠左 */
-  font-weight: normal;
-  /* 不要粗體 */
-  font-family: HanWangMingBlack, Iansui, "Noto Sans TC";
-  /* 字型 */
-  color: rgb(33, 51, 51);
-}
-
-h3.my,
-h4.my,
-h5.my,
-h3 > span.my,
-h4 > span.my,
-h5 > span.my {
-  padding: 6px;
-  /* 離標題邊框距離 */
-  text-align: left;
-  /* 文字靠左 */
-  font-weight: normal;
-  /* 不要粗體 */
-  font-family: JfOpenhuninn, Iansui, "Noto Sans TC";
-  /* 字型 */
-  color: rgb(92, 41, 56);
-}
-
-.my-title {
-  padding: 6px;
-  /* 離標題邊框距離 */
-  text-align: left;
-  /* 文字靠左 */
-  font-weight: normal;
-  /* 不要粗體 */
-  font-family: JfOpenhuninn, Iansui, "Noto Sans TC";
-  color: #3a322e;
-}
-
-.my-border {
-  padding: 12px 20px;
-  border: 1px solid rgb(225, 225, 225);
-  border-radius: 8px;
-  background: rgb(245, 245, 245);
-  /* box-shadow: 0px 0px 6px 1px rgba(37, 37, 37, 0.2); */
-  margin: 10px auto;
-}
-
-.my-sm-border {
-  padding: 6px 10px 8px 10px;
-  border: 1px solid rgb(225, 225, 225);
-  border-radius: 4px;
-  background: rgb(245, 245, 245);
-  margin: 10px auto;
-}
-
-ol {
-  list-style-type: decimal;
-  list-style-position: outside;
-  padding-left: 20px;
-}
-
-ul {
-  list-style-type: disc;
-  list-style-position: outside;
-  padding-left: 20px;
-}
-
-.tooltip-inner {
-  max-width: 600px;
-  font-size: 1rem;
-  background-color: #3c65b1;
-  box-shadow: 2px 2px 5px 0px rgba(0, 0, 0, 0.5);
-  line-height: 1.8;
-  color:rgb(255, 255, 255);
-}
-
-.tooltip-inner li {
-  color:rgb(255, 255, 255);
-}
-
-.tooltip.bs-tooltip-end .tooltip-arrow::before {
-  border-right-color: #1f4488 !important;
-}
-
-.tooltip.bs-tooltip-start .tooltip-arrow::before {
-  border-left-color: #1f4488 !important;
-}
-
-.tooltip.bs-tooltip-bottom .tooltip-arrow::before {
-  border-bottom-color: #1f4488 !important;
-}
-
-.tooltip.bs-tooltip-top .tooltip-arrow::before {
-  border-top-color: #1f4488 !important;
-}
-
-.bar {
-  text-align: center;
-  margin: 3em auto;
-}
-
-.btn {
-  font-family: 微軟正黑體;
-}
-
-.help-title {
-  font-size: 1em;
-  font-weight: bold;
-  color: rgb(63, 9, 27);
-}
-
-.help-txt {
-  font-size: 0.8em;
-  color: rgb(51, 51, 0);
-}
-
-label {
-  font-weight: bold;
-}
-
-.empty {
-  color: rgb(185, 216, 245);
-}
-
-.line th {
-  text-align: center;
-  vertical-align: middle;
-  color: black;
-  background-color: #dcede8;
-  border-color: #000;
-}
-
-.line td {
-  text-align: center;
-  vertical-align: middle;
-  background-color: white;
-  border-color: #000;
-}
-
-.btn-coral {
-  color: #fff;
-  background-color: coral;
-  border-color: coral;
-}
-
-.btn-coral:hover,
-.btn-coral:focus,
-.btn-coral:active:hover {
-  color: #fff;
-  background-color: coral;
-  border-color: coral;
-}
-
-.color-picker {
-  width: 80%;
-  display: inline-block;
-}
-
-.my-badge {
-  border-radius: 4px;
-  padding: 3px 6px;
-  font-size: 0.8em;
-}
-
-.num {
-  font-family: "Arial Narrow", Roboto, "Helvetica Neue", sans-serif;
-}
-
-.val {
-  border-bottom: 1px solid gray;
-  color: blue;
-}
-
-.keyword{
-  background-color: yellow;
-  color:#000000;
-  border-radius: 4px;
-  padding: 2px;
-}
-
-@media (max-width: 768px) {
-
-}
-
-/* 無障礙 AAA 高對比與語意表格樣式（限定於本模組容器內） */
-.tad-search-wrap .tad-search-table thead th {
-  background-color: #e6eff8;
-  color: #1a2430;
+.tad-search-wrap .ts-title {
+  margin: 0;
+  font-size: 1.5rem;
   font-weight: 700;
-  border-bottom: 2px solid #9ab4ce;
+  color: var(--mod-primary);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
 }
 
-.tad-search-wrap .btn-primary {
-  background-color: #0b4a99;
-  border-color: #0b4a99;
-  color: #ffffff;
+.tad-search-wrap .ts-title a {
+  color: var(--mod-primary);
+  text-decoration: none;
+}
+
+.tad-search-wrap .ts-title a:hover {
+  color: var(--mod-primary-hover);
+  text-decoration: underline;
+}
+
+.tad-search-wrap .ts-subtitle {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+  color: var(--mod-muted);
+}
+
+.tad-search-wrap .ts-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* 無外框淺色圓角面板 */
+.tad-search-wrap .ts-panel {
+  background-color: var(--mod-panel-bg);
+  border-radius: 0.5rem;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.tad-search-wrap .ts-panel-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--mod-primary);
+  margin: 0 0 0.75rem;
+}
+
+/* 筆數與狀態膠囊徽章 */
+.tad-search-wrap .ts-count-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  background-color: #dfecee;
+  color: var(--mod-primary);
+}
+
+.tad-search-wrap .ts-perm-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.tad-search-wrap .ts-perm-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  background-color: var(--mod-panel-bg);
+  color: var(--mod-text);
+  border: 1px solid var(--mod-border);
+}
+
+.tad-search-wrap .ts-perm-chip i {
+  color: var(--mod-primary);
+}
+
+/* 清爽低框線表格與 Bootstrap-Table 樣式 */
+.tad-search-wrap .tad-search-table,
+.tad-search-wrap .bootstrap-table .table {
+  border-collapse: collapse;
+  margin-bottom: 0;
+}
+
+.tad-search-wrap .tad-search-table thead th,
+.tad-search-wrap .bootstrap-table .table thead th {
+  background-color: #eaf2f4;
+  color: var(--mod-text);
+  font-weight: 700;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  border-bottom: 2px solid #b8d0d6;
+  padding: 0.75rem 0.85rem;
+}
+
+.tad-search-wrap .tad-search-table tbody td,
+.tad-search-wrap .tad-search-table tbody th,
+.tad-search-wrap .bootstrap-table .table tbody td {
+  border-left: none;
+  border-right: none;
+  border-bottom: 1px solid var(--mod-border);
+  padding: 0.7rem 0.85rem;
+  vertical-align: middle;
+}
+
+.tad-search-wrap .bootstrap-table .fixed-table-container {
+  border: none;
+  border-radius: 0.5rem;
+}
+
+.tad-search-wrap .bootstrap-table .fixed-table-toolbar {
+  margin-bottom: 0.75rem;
+}
+
+.tad-search-wrap .bootstrap-table .fixed-table-pagination {
+  margin-top: 0.75rem;
+}
+
+/* 模組內說明區塊與列表 */
+.tad-search-wrap .my-border {
+  background-color: var(--mod-panel-bg);
+  border: none;
+  border-radius: 0.5rem;
+  padding: 1rem 1.25rem;
+  margin: 0 0 1.25rem;
+}
+
+.tad-search-wrap .ts-note-list {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.tad-search-wrap .ts-note-list li {
+  margin-bottom: 0.35rem;
+}
+
+.tad-search-wrap .bar {
+  text-align: center;
+  margin: 1.5rem auto;
+}
+
+/* AAA 高對比按鈕與 44x44 觸控目標置中 */
+.tad-search-wrap .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: 44px;
+  min-width: 44px;
+  line-height: 1.25;
+  padding: 0.45rem 0.9rem;
+  border-radius: 0.4rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tad-search-wrap .btn-sm {
+  padding: 0.35rem 0.7rem;
+  font-size: 0.9rem;
+}
+
+.tad-search-wrap .btn-primary,
+.tad-search-wrap a.btn-primary {
+  background-color: var(--mod-primary);
+  border-color: var(--mod-primary);
+  color: #ffffff !important;
 }
 .tad-search-wrap .btn-primary:hover,
-.tad-search-wrap .btn-primary:focus-visible {
-  background-color: #083875;
-  border-color: #083875;
-  color: #ffffff;
+.tad-search-wrap .btn-primary:focus-visible,
+.tad-search-wrap a.btn-primary:hover {
+  background-color: var(--mod-primary-hover);
+  border-color: var(--mod-primary-hover);
+  color: #ffffff !important;
 }
 
-.tad-search-wrap .btn-success {
-  background-color: #135e34;
-  border-color: #135e34;
-  color: #ffffff;
+.tad-search-wrap .btn-success,
+.tad-search-wrap a.btn-success {
+  background-color: var(--mod-success);
+  border-color: var(--mod-success);
+  color: #ffffff !important;
 }
 .tad-search-wrap .btn-success:hover,
-.tad-search-wrap .btn-success:focus-visible {
-  background-color: #0d4726;
-  border-color: #0d4726;
-  color: #ffffff;
+.tad-search-wrap .btn-success:focus-visible,
+.tad-search-wrap a.btn-success:hover {
+  background-color: var(--mod-success-hover);
+  border-color: var(--mod-success-hover);
+  color: #ffffff !important;
 }
 
-.tad-search-wrap .btn-danger {
-  background-color: #9e1b24;
-  border-color: #9e1b24;
-  color: #ffffff;
+.tad-search-wrap .btn-danger,
+.tad-search-wrap a.btn-danger {
+  background-color: var(--mod-danger);
+  border-color: var(--mod-danger);
+  color: #ffffff !important;
 }
 .tad-search-wrap .btn-danger:hover,
-.tad-search-wrap .btn-danger:focus-visible {
-  background-color: #7d141c;
-  border-color: #7d141c;
-  color: #ffffff;
+.tad-search-wrap .btn-danger:focus-visible,
+.tad-search-wrap a.btn-danger:hover {
+  background-color: var(--mod-danger-hover);
+  border-color: var(--mod-danger-hover);
+  color: #ffffff !important;
 }
 
-.tad-search-wrap .btn-warning {
-  background-color: #f5c23b;
-  border-color: #d9a416;
-  color: #141414;
+.tad-search-wrap .btn-warning,
+.tad-search-wrap a.btn-warning {
+  background-color: var(--mod-warning);
+  border-color: #d9a400;
+  color: #141414 !important;
 }
 .tad-search-wrap .btn-warning:hover,
-.tad-search-wrap .btn-warning:focus-visible {
-  background-color: #e2af26;
-  border-color: #b88a0e;
-  color: #141414;
+.tad-search-wrap .btn-warning:focus-visible,
+.tad-search-wrap a.btn-warning:hover {
+  background-color: var(--mod-warning-hover);
+  border-color: #b88a00;
+  color: #141414 !important;
 }
 
-.tad-search-wrap .btn-info {
-  background-color: #0c5460;
-  border-color: #0c5460;
-  color: #ffffff;
+.tad-search-wrap .btn-info,
+.tad-search-wrap a.btn-info {
+  background-color: var(--mod-info);
+  border-color: var(--mod-info);
+  color: #ffffff !important;
 }
 .tad-search-wrap .btn-info:hover,
-.tad-search-wrap .btn-info:focus-visible {
-  background-color: #083d46;
-  border-color: #083d46;
-  color: #ffffff;
+.tad-search-wrap .btn-info:focus-visible,
+.tad-search-wrap a.btn-info:hover {
+  background-color: var(--mod-info-hover);
+  border-color: var(--mod-info-hover);
+  color: #ffffff !important;
+}
+
+.tad-search-wrap .btn-outline-dark,
+.tad-search-wrap a.btn-outline-dark {
+  color: #1c282b !important;
+  border-color: #475559;
+  background-color: #ffffff;
+}
+.tad-search-wrap .btn-outline-dark:hover,
+.tad-search-wrap a.btn-outline-dark:hover {
+  background-color: #1c282b;
+  color: #ffffff !important;
+}
+
+/* 提示與表單細節 */
+.tad-search-wrap .ts-hint {
+  color: var(--mod-hint);
+  font-size: 0.9rem;
+  margin-top: 0.5rem;
 }
 
 .tad-search-wrap .text-secondary {
-  color: #495057 !important;
+  color: var(--mod-muted) !important;
 }
 
+.tad-search-wrap .btn-tip {
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0 0.25rem;
+  color: var(--mod-primary) !important;
+}
+
+.tad-search-wrap .input-group .form-control,
+.tad-search-wrap .input-group .form-select,
+.tad-search-wrap .input-group .input-group-text {
+  min-height: 44px;
+}
+
+.tad-search-wrap label.form-label {
+  font-weight: 600;
+  color: var(--mod-text);
+}
+
+/* 高對比鍵盤焦點外框 */
 .tad-search-wrap a:focus-visible,
 .tad-search-wrap button:focus-visible,
 .tad-search-wrap input:focus-visible,
 .tad-search-wrap select:focus-visible {
-  outline: 3px solid #0b4a99;
+  outline: 3px solid var(--mod-primary);
   outline-offset: 2px;
+}
+
+/* Bootstrap 5 Tooltip */
+.tooltip-inner {
+  max-width: 600px;
+  font-size: 0.95rem;
+  background-color: #0a3b3f;
+  line-height: 1.7;
+  color: #ffffff;
+}
+
+.tooltip-inner li {
+  color: #ffffff;
+}
+
+.tooltip.bs-tooltip-end .tooltip-arrow::before {
+  border-right-color: #0a3b3f !important;
+}
+
+.tooltip.bs-tooltip-start .tooltip-arrow::before {
+  border-left-color: #0a3b3f !important;
+}
+
+.tooltip.bs-tooltip-bottom .tooltip-arrow::before {
+  border-bottom-color: #0a3b3f !important;
+}
+
+.tooltip.bs-tooltip-top .tooltip-arrow::before {
+  border-top-color: #0a3b3f !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

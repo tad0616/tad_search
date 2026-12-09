@@ -14,97 +14,103 @@
     <{assign var="show_result" value=false }>
     <{assign var="show_note" value=$smarty.const._MD_TADSEARCH_NEED_KEY_IN}>
 <{/if}>
-<{if ($session_tad_search_adm|default:false && $show_tools|default:false) || (!($smarty.session.single_mode|default:false) && !($from_block|default:false))}>
-    <div class="row">
-        <div class="col-lg-6">
-            <h2 class="my">
-                <a href="<{$xoops_url}>/modules/<{$tad_search_dirname|default:''}>/index.php?id=<{$id|default:''}>" data-bs-toggle="tooltip" title="<{$uid_name|default:''}> last published in <{$update_date|default:''}>" class="my"><{$title|default:''}></a>
-            </h2>
-        </div>
-        <div class="col-lg-6 text-end">
+<div class="ts-header mt-3">
+    <div>
+        <h2 class="ts-title">
+            <a href="<{$xoops_url}>/modules/<{$tad_search_dirname|default:''}>/index.php?id=<{$id|default:''}>" data-bs-toggle="tooltip" title="<{$uid_name|default:''}> last published in <{$update_date|default:''}>"><{$title|default:''}></a>
+        </h2>
+        <{if $update_date|default:false}>
+            <p class="ts-subtitle"><{$uid_name|default:''}> · <{$update_date}></p>
+        <{/if}>
+    </div>
+    <{if ($session_tad_search_adm|default:false && $show_tools|default:false) || (!($smarty.session.single_mode|default:false) && !($from_block|default:false))}>
+        <div class="ts-actions">
             <{if $session_tad_search_adm|default:false && $show_tools|default:false}>
-                <button type="button" onclick="tad_search_destroy_func(<{$id|default:0}>);" class="btn btn-sm btn-danger" data-bs-toggle="tooltip" title="<{$smarty.const._TAD_DEL}>" aria-label="<{$smarty.const._TAD_DEL}> <{$title|default:''}>"><i class="fa fa-times" aria-hidden="true"></i></button>
+                <button type="button" onclick="tad_search_destroy_func(<{$id|default:0}>);" class="btn btn-sm btn-danger" data-bs-toggle="tooltip" title="<{$smarty.const._TAD_DEL}>" aria-label="<{$smarty.const._TAD_DEL}> <{$title|default:''}>"><i class="fa fa-trash" aria-hidden="true"></i></button>
                 <a href="<{$xoops_url}>/modules/<{$tad_search_dirname|default:''}>/index.php?op=tad_search_create&amp;id=<{$id|default:''}>" class="btn btn-sm btn-warning" data-bs-toggle="tooltip" title="<{$smarty.const._TAD_EDIT}>"><i class="fa fa-pencil" aria-hidden="true"></i> <{$smarty.const._TAD_EDIT}></a>
                 <{if $session_tad_search_adm|default:false && ($smarty.session.single_mode|default:0)==0}>
-                <a href="<{$xoops_url}>/modules/<{$tad_search_dirname|default:''}>/index.php?op=tad_search_add" class="btn btn-sm btn-primary" data-bs-toggle="tooltip" title="<{$smarty.const._TAD_ADD}>"><i class="fa fa-plus" aria-hidden="true"></i> <{$smarty.const._TAD_ADD}></a>
+                    <a href="<{$xoops_url}>/modules/<{$tad_search_dirname|default:''}>/index.php?op=tad_search_add" class="btn btn-sm btn-primary" data-bs-toggle="tooltip" title="<{$smarty.const._TAD_ADD}>"><i class="fa fa-plus" aria-hidden="true"></i> <{$smarty.const._TAD_ADD}></a>
                 <{/if}>
                 <a href="<{$xoops_url}>/modules/<{$tad_search_dirname|default:''}>/excel_export.php?id=<{$id|default:''}>" class="btn btn-sm btn-success" data-bs-toggle="tooltip" title="<{$smarty.const._MD_TADSEARCH_EXPORT_EXCEL}>"><i class="fa fa-file-excel" aria-hidden="true"></i> <{$smarty.const._MD_TADSEARCH_EXPORT_EXCEL}></a>
             <{/if}>
 
-            <{if !($smarty.session.single_mode|default:false) && !($from_block|default:false) }>
-                <a href="<{$xoops_url}>/modules/<{$tad_search_dirname|default:''}>/" class="btn btn-sm btn-info" data-bs-toggle="tooltip" title="<{$smarty.const._TAD_TO_MOD}>"><i class="fa fa-home" aria-hidden="true"></i> <{$smarty.const._TAD_TO_MOD}></a>
+            <{if !($smarty.session.single_mode|default:false) && !($from_block|default:false)}>
+                <a href="<{$xoops_url}>/modules/<{$tad_search_dirname|default:''}>/" class="btn btn-sm btn-outline-dark" data-bs-toggle="tooltip" title="<{$smarty.const._TAD_TO_MOD}>"><i class="fa fa-home" aria-hidden="true"></i> <{$smarty.const._TAD_TO_MOD}></a>
             <{/if}>
         </div>
-    </div>
-<{else}>
-    <h2 class="my">
-        <a href="<{$xoops_url}>/modules/<{$tad_search_dirname|default:''}>/index.php?id=<{$id|default:''}>" data-bs-toggle="tooltip" title="<{$uid_name|default:''}> last published in <{$update_date|default:''}>" class="my"><{$title|default:''}></a>
-    </h2>
-<{/if}>
+    <{/if}>
+</div>
 
 
 <{if $can_view|default:false}>
     <{if $content|default:false}>
-        <div class="my-border">
+        <div class="ts-panel">
             <{$content|default:''}>
         </div>
     <{/if}>
 
     <{if $show_tools|default:false}>
-        <{if $can_view|default:false}>
-            <span class="mx-2 my-2"><i class="fa fa-magnifying-glass" aria-hidden="true"></i> <{$smarty.const._MD_TADSEARCH_CAN_VIEW}></span>
-        <{/if}>
+        <div class="ts-perm-bar">
+            <{if $can_view|default:false}>
+                <span class="ts-perm-chip"><i class="fa fa-magnifying-glass" aria-hidden="true"></i> <{$smarty.const._MD_TADSEARCH_CAN_VIEW}></span>
+            <{/if}>
 
-        <{if $can_add|default:false}>
-            <span class="mx-2 my-2"><i class="fa fa-square-plus" aria-hidden="true"></i> <{$smarty.const._MD_TADSEARCH_CAN_ADD}></span>
-        <{/if}>
+            <{if $can_add|default:false}>
+                <span class="ts-perm-chip"><i class="fa fa-square-plus" aria-hidden="true"></i> <{$smarty.const._MD_TADSEARCH_CAN_ADD}></span>
+            <{/if}>
 
-        <{if $can_modify|default:false}>
-            <span class="mx-2 my-2"><i class="fa fa-pencil" aria-hidden="true"></i> <{$smarty.const._MD_TADSEARCH_CAN_MODIFY}></span>
-        <{/if}>
+            <{if $can_modify|default:false}>
+                <span class="ts-perm-chip"><i class="fa fa-pencil" aria-hidden="true"></i> <{$smarty.const._MD_TADSEARCH_CAN_MODIFY}></span>
+            <{/if}>
 
-        <{if $can_del|default:false}>
-            <span class="mx-2 my-2"><i class="fa fa-trash" aria-hidden="true"></i> <{$smarty.const._MD_TADSEARCH_CAN_DEL}></span>
-        <{/if}>
+            <{if $can_del|default:false}>
+                <span class="ts-perm-chip"><i class="fa fa-trash" aria-hidden="true"></i> <{$smarty.const._MD_TADSEARCH_CAN_DEL}></span>
+            <{/if}>
+        </div>
     <{/if}>
 
 
     <{if $show_note|default:false}>
-
-        <{if $can_modify|default:false && $show_tools|default:false}>
-            <{if (isset($smarty.get.mode) && $smarty.get.mode=="edit")}>
-                <a href="<{$xoops_url}>/modules/<{$tad_search_dirname|default:''}>/index.php?id=<{$id|default:''}>" class="btn btn-success btn-sm my-2"><i class="fa fa-eye" aria-hidden="true"></i> <{$smarty.const._MD_TADSEARCH_VIEW_MODE}></a>
-            <{else}>
-                <a href="<{$xoops_url}>/modules/<{$tad_search_dirname|default:''}>/index.php?id=<{$id|default:''}>&amp;mode=edit" class="btn btn-warning btn-sm my-2"><i class="fa fa-pencil" aria-hidden="true"></i> <{$smarty.const._MD_TADSEARCH_MODIFY_MODE}></a>
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <div class="alert alert-warning mb-0 flex-grow-1" role="status">
+                <strong><{$show_note|default:''}></strong>
+            </div>
+            <{if $can_modify|default:false && $show_tools|default:false}>
+                <{if (isset($smarty.get.mode) && $smarty.get.mode=="edit")}>
+                    <a href="<{$xoops_url}>/modules/<{$tad_search_dirname|default:''}>/index.php?id=<{$id|default:''}>" class="btn btn-success btn-sm"><i class="fa fa-eye" aria-hidden="true"></i> <{$smarty.const._MD_TADSEARCH_VIEW_MODE}></a>
+                <{else}>
+                    <a href="<{$xoops_url}>/modules/<{$tad_search_dirname|default:''}>/index.php?id=<{$id|default:''}>&amp;mode=edit" class="btn btn-warning btn-sm"><i class="fa fa-pencil" aria-hidden="true"></i> <{$smarty.const._MD_TADSEARCH_MODIFY_MODE}></a>
+                <{/if}>
             <{/if}>
-        <{/if}>
-
-        <div class="alert alert-warning p-3">
-            <h3 class="m-0"><{$show_note|default:''}></h3>
         </div>
     <{/if}>
 
     <{if $is_search|default:false}>
-        <form action="<{$xoops_url}>/modules/<{$tad_search_dirname|default:''}>/index.php" method="post" id="searchForm<{$id|default:''}>">
-            <div class="row">
-                <{foreach from=$search_form|default:[] key=key item=col_form name=search_form}>
-                    <div class="col-md-auto my-1">
-                        <div class="input-group" data-bs-toggle="tooltip" title="<{$col_form.placeholder|default:''|escape:'html'}>">
-                            <label class="input-group-text" for="key_value_<{$id|default:0}>_<{$key|default:''}>" style="background-color: <{$col_form.color|default:''}>;"><{$col_form.title|default:''|escape:'html'}></label>
-                            <input type="text" id="key_value_<{$id|default:0}>_<{$key|default:''}>" name="key_value[<{$key|default:''}>]" class="form-control <{$col_form.require|default:''}>" placeholder="<{$col_form.placeholder|default:''|escape:'html'}>" value="<{$key_value.$key|default:''|escape:'html'}>">
+        <div class="ts-panel">
+            <form action="<{$xoops_url}>/modules/<{$tad_search_dirname|default:''}>/index.php" method="post" id="searchForm<{$id|default:''}>">
+                <div class="row g-2 align-items-center">
+                    <{foreach from=$search_form|default:[] key=key item=col_form name=search_form}>
+                        <div class="col-md-auto">
+                            <div class="input-group" data-bs-toggle="tooltip" title="<{$col_form.placeholder|default:''|escape:'html'}>">
+                                <label class="input-group-text" for="key_value_<{$id|default:0}>_<{$key|default:''}>" style="background-color: <{$col_form.color|default:''}>;"><{$col_form.title|default:''|escape:'html'}></label>
+                                <input type="text" id="key_value_<{$id|default:0}>_<{$key|default:''}>" name="key_value[<{$key|default:''}>]" class="form-control <{$col_form.require|default:''}>" placeholder="<{$col_form.placeholder|default:''|escape:'html'}>" value="<{$key_value.$key|default:''|escape:'html'}>">
+                            </div>
                         </div>
-                    </div>
-                <{/foreach}>
-                <div class="col-md-auto my-1">
-                    <div class="input-group">
+                    <{/foreach}>
+                    <div class="col-md-auto d-flex gap-2">
                         <input type="hidden" name="id" value="<{$id|default:''}>">
                         <button type="submit" class="btn btn-primary">
                             <i class="fa fa-magnifying-glass" aria-hidden="true"></i> <{$smarty.const._TAD_SEARCH}>
                         </button>
+                        <{if !empty($key_value)}>
+                            <a href="<{$xoops_url}>/modules/<{$tad_search_dirname|default:''}>/index.php?id=<{$id|default:''}>" class="btn btn-outline-dark">
+                                <i class="fa fa-rotate-left" aria-hidden="true"></i> <{$smarty.const._TAD_RESET|default:'清除'}>
+                            </a>
+                        <{/if}>
                     </div>
                 </div>
-            </div>
-        </form>
+            </form>
+        </div>
     <{/if}>
 
     <{if $show_result || (($can_modify|default:false || $can_add|default:false || !empty($my_row)) && $show_tools|default:false && (isset($smarty.get.mode) && $smarty.get.mode=="edit"))}>

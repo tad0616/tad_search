@@ -1,39 +1,52 @@
+<div class="ts-header mt-3">
+    <h2 class="ts-title">
+        <i class="fa fa-sliders" aria-hidden="true"></i>
+        <{$title|default:$smarty.const._MD_TADSEARCH_COLUMN_SETUP}>
+    </h2>
+    <div class="ts-actions">
+        <a href="<{$xoops_url}>/modules/<{$tad_search_dirname|default:''}>/index.php?id=<{$id|default:''}>" class="btn btn-outline-dark">
+            <i class="fa fa-arrow-left" aria-hidden="true"></i> <{$smarty.const._MD_TADSEARCH_VIEW_MODE}>
+        </a>
+    </div>
+</div>
+
 <form action="<{$smarty.server.PHP_SELF|escape:'html'}>" method="post" id="myForm" enctype="multipart/form-data">
 
-    <div class="row mb-3">
-        <div class="col-md-8">
-            <label for="title" class="visually-hidden"><{$smarty.const._MD_TADSEARCH_TITLE}></label>
-            <input type="text" name="title" id="title" class="form-control validate[required]" value="<{$title|default:''}>" placeholder="<{$smarty.const._MD_TADSEARCH_TITLE}>">
+    <div class="ts-panel">
+        <div class="row g-3 align-items-center mb-3">
+            <div class="col-md-8">
+                <label for="title" class="form-label"><{$smarty.const._MD_TADSEARCH_TITLE}></label>
+                <input type="text" name="title" id="title" class="form-control validate[required]" value="<{$title|default:''}>" placeholder="<{$smarty.const._MD_TADSEARCH_TITLE}>">
+            </div>
+
+            <!--是否啟用-->
+            <div class="col-md-4">
+                <div class="form-label d-block"><{$smarty.const._MD_TADSEARCH_ENABLE}></div>
+                <div class="form-check form-check-inline">
+                    <input type="radio" name="enable" id="enable_1" class="form-check-input" value="1" <{if ($enable|default:'1') == "1"}>checked="checked"<{/if}>>
+                    <label class="form-check-label" for="enable_1">
+                        <{$smarty.const._TAD_ENABLE}>
+                    </label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input type="radio" name="enable" id="enable_0" class="form-check-input" value="0" <{if ($enable|default:'1') == "0"}>checked="checked"<{/if}>>
+                    <label class="form-check-label" for="enable_0">
+                        <{$smarty.const._TAD_UNABLE}>
+                    </label>
+                </div>
+            </div>
         </div>
 
-        <!--是否啟用-->
-        <div class="col-md-4">
-            <div class="form-check form-check-inline pt-2">
-                <input type="radio" name="enable" id="enable_1" class="form-check-input" value="1" <{if ($enable|default:'1') == "1"}>checked="checked"<{/if}>>
-                <label class="form-check-label" for="enable_1">
-                    <{$smarty.const._TAD_ENABLE}>
-                </label>
-            </div>
-            <div class="form-check form-check-inline pt-2">
-                <input type="radio" name="enable" id="enable_0" class="form-check-input" value="0" <{if ($enable|default:'1') == "0"}>checked="checked"<{/if}>>
-                <label class="form-check-label" for="enable_0">
-                    <{$smarty.const._TAD_UNABLE}>
-                </label>
-            </div>
-        </div>
-    </div>
-
-    <!--說明-->
-    <div class="row mb-3">
-        <div class="col-md-12">
+        <!--說明-->
+        <div>
+            <div class="form-label"><{$smarty.const._MD_TADSEARCH_CONTENT}></div>
             <{$content_editor|default:''}>
         </div>
     </div>
 
-    <div class="row mb-3">
-        <div class="col-md-12">
-            <div class="table-responsive">
-                <table class="table table-bordered align-middle tad-search-table">
+    <div class="mb-4">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle tad-search-table">
                     <caption class="visually-hidden"><{$smarty.const._MD_TADSEARCH_COLUMN_SETUP}></caption>
                     <thead>
                         <tr>
@@ -106,13 +119,12 @@
                             </tr>
                         <{/foreach}>
                     </tbody>
-                </table>
-            </div>
+            </table>
         </div>
     </div>
 
-<div class="alert alert-warning">
-    <div class="row mb-3">
+    <div class="ts-panel">
+        <div class="row g-3">
         <div class="col-md-auto">
             <div class="input-group mb-1">
                 <label class="input-group-text" for="show_search_box"><{$smarty.const._MD_TADSEARCH_DISPLAY_SEARCHBOX}></label>
@@ -152,11 +164,11 @@
             <{$modify_groups|default:''}>
         </div>
         <div class="col-md-auto">
-            <label for="del_groups"><{$smarty.const._MD_TADSEARCH_DEL_PERM}></label>
+            <label for="del_groups" class="form-label"><{$smarty.const._MD_TADSEARCH_DEL_PERM}></label>
             <{$del_groups|default:''}>
         </div>
     </div>
-</div>
+    </div>
 
     <div class="bar text-center">
         <{$token_form|default:''}>
@@ -168,26 +180,34 @@
     </div>
 </form>
 
+<div class="ts-panel mt-4">
+    <h3 class="ts-panel-title"><i class="fa fa-file-excel" aria-hidden="true"></i> <{$smarty.const._MD_TADSEARCH_REIMPORT}></h3>
+    <{if !($has_tad_base|default:false)}>
+        <div class="alert alert-danger" id="tad-base-alert" role="alert">
+            <{$smarty.const._MD_TADSEARCH_NEED_TAD_BASE}>
+        </div>
+    <{/if}>
+    <form action="index.php" method="post" class="mb-3" enctype="multipart/form-data">
+        <{$token_form|default:''}>
+        <label for="excel_file" class="visually-hidden"><{$smarty.const._MD_TADSEARCH_REIMPORT}></label>
+        <div class="input-group">
+            <input type="file" name="excel_file" id="excel_file" accept=".xlsx" class="form-control">
+            <input type="hidden" name="op" value="tad_search_import">
+            <input type="hidden" name="id" value="<{$id|default:''}>">
+            <{if !($has_tad_base|default:false)}>
+                <span class="d-inline-block" title="<{$smarty.const._MD_TADSEARCH_NEED_TAD_BASE}>">
+                    <button type="submit" class="btn btn-primary" disabled aria-describedby="tad-base-alert"><{$smarty.const._MD_TADSEARCH_IMPORT}></button>
+                </span>
+            <{else}>
+                <button type="submit" class="btn btn-primary"><i class="fa fa-upload" aria-hidden="true"></i> <{$smarty.const._MD_TADSEARCH_IMPORT}></button>
+            <{/if}>
+        </div>
+        <{if !($has_tad_base|default:false)}>
+            <p class="ts-hint mb-0"><{$smarty.const._MD_TADSEARCH_NEED_TAD_BASE}></p>
+        <{/if}>
+    </form>
 
-<h2 class="my"><{$smarty.const._MD_TADSEARCH_REIMPORT}></h2>
-<{if !($has_tad_base|default:false)}>
-    <div class="alert alert-danger" role="alert">
-        <{$smarty.const._MD_TADSEARCH_NEED_TAD_BASE}>
-    </div>
-<{/if}>
-<form action="index.php" method="post" class="my-4" enctype="multipart/form-data">
-    <{$token_form|default:''}>
-    <label for="excel_file" class="visually-hidden"><{$smarty.const._MD_TADSEARCH_REIMPORT}></label>
-    <div class="input-group">
-        <input type="file" name="excel_file" id="excel_file" accept=".xlsx" class="form-control">
-        <input type="hidden" name="op" value="tad_search_import">
-        <input type="hidden" name="id" value="<{$id|default:''}>">
-        <button type="submit" class="btn btn-primary" <{if !($has_tad_base|default:false)}>disabled<{/if}>><{$smarty.const._MD_TADSEARCH_IMPORT}></button>
-    </div>
-</form>
-
-<div class="alert alert-info">
-    <ol class="m-0">
+    <ol class="ts-note-list">
         <{$smarty.const._MD_TADSEARCH_IMPORT_NOTE}>
     </ol>
 </div>

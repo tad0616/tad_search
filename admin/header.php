@@ -34,6 +34,7 @@ xoops_cp_header();
 // Define Stylesheet and JScript
 $xoTheme->addStylesheet('modules/tadtools/css/iconize.css');
 $xoTheme->addStylesheet(XOOPS_URL . "/modules/tadtools/css/xoops_adm{$_SESSION['bootstrap']}.css");
-$xoTheme->addStylesheet('modules/' . $tad_search_dirname . '/css/module.css');
+$css_v = @filemtime(dirname(__DIR__) . '/css/module.css') ?: time();
+$xoTheme->addStylesheet("modules/{$tad_search_dirname}/css/module.css?v={$css_v}");
 $xoTheme->addStylesheet('modules/' . $tad_search_dirname . '/css/admin.css');
 $_SESSION[$tad_search_dirname . '_adm'] = true;
