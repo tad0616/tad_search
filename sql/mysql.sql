@@ -7,7 +7,7 @@ CREATE TABLE `tad_search` (
   `update_date` datetime COMMENT '最後更新日期',
   `enable` enum('1','0') COMMENT '是否啟用',
 PRIMARY KEY  (`id`)
-) ENGINE=MyISAM;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE `tad_search_data_center` (
   `mid` mediumint(9) unsigned NOT NULL AUTO_INCREMENT COMMENT '模組編號',
@@ -20,7 +20,7 @@ CREATE TABLE `tad_search_data_center` (
   `sort` mediumint(9) unsigned COMMENT '排序',
   `update_time` datetime NOT NULL COMMENT '更新時間',
   PRIMARY KEY (`mid`,`col_name`,`col_sn`,`data_name`,`data_sort`)
-) ENGINE=MyISAM;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE `tad_search_files_center` (
   `files_sn` smallint(5) unsigned NOT NULL AUTO_INCREMENT COMMENT '檔案流水號',

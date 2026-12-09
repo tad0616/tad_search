@@ -86,29 +86,29 @@ define('_MD_TADSEARCH_IMPORT_NOTE', '<li>Open Excel for MS Office or Calc for Li
 <li>The first line is the title (must have), the number of columns is not restricted, can be Chinese</li>
 <li>The following "formatting tags" can be added to the title to specify the format (including [ ] brackets), which must be set before importing, except for names.
     <ul>
-    <li><span class="badge bage-light bg-light text-dark">[d]</span> : Date Format</li>
-    <li><span class="badge bage-light bg-light text-dark">[dt]</span> : Date + Time Format</li>
-    <li><span class="badge bage-light bg-light text-dark">[p]</span> : Phone (phone will automatically fill 0)</li>
-    <li><span class="badge bage-light bg-light text-dark">[t]</span> : Text Format</li>
-    <li><span class="badge bage-light bg-light text-dark">[n]</span> : 姓First name (the second word is automatically hidden when visitors watch)</li>
+    <li><span class="badge bg-light text-dark">[d]</span> : Date Format</li>
+    <li><span class="badge bg-light text-dark">[dt]</span> : Date + Time Format</li>
+    <li><span class="badge bg-light text-dark">[p]</span> : Phone (phone will automatically fill 0)</li>
+    <li><span class="badge bg-light text-dark">[t]</span> : Text Format</li>
+    <li><span class="badge bg-light text-dark">[n]</span> : First name (the second word is automatically hidden when visitors watch)</li>
     </ul>
 </li>
 <li>The following "search tags" can be added to the title to specify the relevant settings (with ( ) parentheses).
     <ul>
-        <li><span class="badge bage-light bg-light text-dark">(g)</span> : Login to see</li>
-        <li><span class="badge bage-light bg-light text-dark">(h)</span> : Not shown on the screen</li>
-        <li><span class="badge bage-light bg-light text-dark">(f)</span> : Add filter</li>
-        <li><span class="badge bage-light bg-light text-dark">(e)</span> : When searching, use to bind the login Email as search criteria</li>
-        <li><span class="badge bage-light bg-light text-dark">(n)</span> : When searching, use to bind the login name as search criteria</li>
-        <li><span class="badge bage-light bg-light text-dark">(s)</span> : When searching, use to bind the login school code as search criteria</li>
-        <li><span class="badge bage-light bg-light text-dark">(%)</span> : When searching, (not required) as long as some of the fields match</li>
-        <li><span class="badge bage-light bg-light text-dark">(%%)</span> Search: (required) as long as part of the search matches</li>
-        <li><span class="badge bage-light bg-light text-dark">(=)</span> : When searching, (not required) must match all</li>
-        <li><span class="badge bage-light bg-light text-dark">(==)</span> : When searching, (required) must match all</li>
+        <li><span class="badge bg-light text-dark">(g)</span> : Login to see</li>
+        <li><span class="badge bg-light text-dark">(h)</span> : Not shown on the screen</li>
+        <li><span class="badge bg-light text-dark">(f)</span> : Add filter</li>
+        <li><span class="badge bg-light text-dark">(e)</span> : When searching, use to bind the login Email as search criteria</li>
+        <li><span class="badge bg-light text-dark">(n)</span> : When searching, use to bind the login name as search criteria</li>
+        <li><span class="badge bg-light text-dark">(s)</span> : When searching, use to bind the login school code as search criteria</li>
+        <li><span class="badge bg-light text-dark">(%)</span> : When searching, (not required) as long as some of the fields match</li>
+        <li><span class="badge bg-light text-dark">(%%)</span> Search: (required) as long as part of the search matches</li>
+        <li><span class="badge bg-light text-dark">(=)</span> : When searching, (not required) must match all</li>
+        <li><span class="badge bg-light text-dark">(==)</span> : When searching, (required) must match all</li>
     </ul>
 </li>
 <li>The same title can have one "formatting tag" and multiple "search tags", regardless of the position before or after. For example.
-<img src="images/demo.png" class="img-responsive img-fluid"></li>
+<img src="images/demo.png" class="img-fluid" alt="Example of Excel header formatting and search tags"></li>
 <li>If the content of the cell is a pure URL (starting with http or https), a link will be added automatically.</li>
 <li>If you want to customize the link text in the cell, you can use "Show Text<span style="color:red">|</span>https://link.to.somewhere" to add the link to the display text automatically.</li>
 <li>The second line onwards is the content line, the number of lines is not restricted, as complete as possible</li>
@@ -142,3 +142,4 @@ define('_MD_TADSEARCH_VIEW_MODE', 'Browsing Mode');
 define('_MD_TADSEARCH_FILL', 'Please fill in');
 define('_MD_TADSEARCH_EMPTY', 'Empty');
 define('_MD_TADSEARCH_INDEX', 'Enquiry System');
+define('_MD_TADSEARCH_NEED_TAD_BASE', 'This feature requires the "Tad Base (tad_base)" module to be installed and enabled. Please install tad_base first.');

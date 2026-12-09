@@ -1,11 +1,14 @@
 <?php
 namespace XoopsModules\Tad_search;
 
+defined('XOOPS_ROOT_PATH') || exit('Restricted access');
+
+use Xmf\Request;
 use XoopsModules\Tadtools\Bootstrap3Editable;
 use XoopsModules\Tadtools\BootstrapTable;
 use XoopsModules\Tadtools\CkEditor;
 use XoopsModules\Tadtools\FormValidator;
-use XoopsModules\Tadtools\SweetAlert;
+use XoopsModules\Tadtools\SweetAlert2;
 use XoopsModules\Tadtools\TadDataCenter;
 use XoopsModules\Tadtools\Utility;
 use XoopsModules\Tad_search\Tools;
@@ -56,9 +59,14 @@ class Tad_search
 
         $xoopsTpl->assign('all_tad_search', $all_tad_search);
 
-        //刪除確認的JS
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('tad_search_destroy_func', "{$_SERVER['PHP_SELF']}?op=tad_search_destroy&id=", "id");
+        //刪除確認的JS（使用 POST 與 XOOPS Token 防止 CSRF）
+        $SweetAlert2 = new SweetAlert2();
+        $SweetAlert2->setVar('method', 'post');
+        $SweetAlert2->render('tad_search_destroy_func', $_SERVER['PHP_SELF'], [
+            'op'                  => 'tad_search_destroy',
+            'XOOPS_TOKEN_REQUEST' => $GLOBALS['xoopsSecurity']->createToken(),
+            'id',
+        ]);
 
     }
 
@@ -87,12 +95,17 @@ class Tad_search
             $total   = $PageBar['total'];
         }
 
-        $result   = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
-        $data_arr = [];
+        $result       = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+        $data_arr     = [];
+        $uid_name_map = [];
         while ($data = $xoopsDB->fetchArray($result)) {
 
-            //將 uid 編號轉換成使用者姓名（或帳號）
-            $data['uid_name'] = Utility::get_name_by_uid($data['uid']);
+            //將 uid 編號轉換成使用者姓名（或帳號），同一頁快取避免重複查詢
+            $row_uid = (int) ($data['uid'] ?? 0);
+            if (!array_key_exists($row_uid, $uid_name_map)) {
+                $uid_name_map[$row_uid] = Utility::get_name_by_uid($row_uid);
+            }
+            $data['uid_name'] = $uid_name_map[$row_uid];
 
             if ($filter) {
                 foreach ($data as $key => $value) {
@@ -112,6 +125,8 @@ class Tad_search
                 }
             }
 
+            $data['columns_count'] = is_array($data['columns']) ? count($data['columns']) : (is_array($data['columns_arr'] ?? null) ? count($data['columns_arr']) : 0);
+
             $data_arr[] = $data;
         }
 
@@ -127,7 +142,7 @@ class Tad_search
     {
         global $xoopsTpl, $xoopsModule, $xoopsUser;
         if (empty($where_arr)) {
-            redirect_header($_SERVER['HTTP_REFERER'], 3, _MD_TADSEARCH_NO_QUERY_CRITERIA . __FILE__ . __LINE__);
+            redirect_header('index.php', 3, _MD_TADSEARCH_NO_QUERY_CRITERIA);
         }
         $mod_name = empty($mod_name) ? $xoopsModule->dirname() : $mod_name;
 
@@ -143,23 +158,25 @@ class Tad_search
         foreach ($all as $key => $value) {
             $value     = Tools::filter($key, $value, 'read', self::$filter_arr);
             $all[$key] = $value;
-            $$key      = $value;
         }
+        $id          = (int) ($all['id'] ?? 0);
+        $columns_arr = is_array($all['columns_arr'] ?? null) ? $all['columns_arr'] : [];
 
         $TadDataCenter = new TadDataCenter($mod_name);
         $TadDataCenter->set_col('uid_row', $id);
-        $uid = $xoopsUser ? $xoopsUser->uid() : 0;
+        $uid    = $xoopsUser ? (int) $xoopsUser->uid() : 0;
+        $my_row = [];
         if ($uid) {
-            $my_row = explode(',', $TadDataCenter->getData($uid, 0));
+            $my_row = explode(',', (string) $TadDataCenter->getData($uid, 0));
             // 移除空值元素
-            $my_row = array_filter($my_row, function ($value) {
-                // 使用 empty() 檢查是否為空值
-                return !empty($value);
-            });
+            $my_row = array_values(array_map('intval', array_filter($my_row, static function ($value) {
+                return $value !== '' && $value !== '0';
+            })));
             $all['my_row'] = $my_row;
         } else {
             $all['my_row'] = [];
         }
+        $all['my_row_json'] = json_encode($all['my_row']);
 
         $can_view = false;
         if (Utility::power_chk('view', $id, $xoopsModule->mid(), true, $mod_name)) {
@@ -175,7 +192,6 @@ class Tad_search
 
         $Bootstrap3EditableCode = '';
         $can_modify             = Utility::power_chk('modify', $id, $xoopsModule->mid(), true, $mod_name);
-        Utility::test($can_modify, 'can_modify', 'dd');
         $xoopsTpl->assign('can_modify', $can_modify);
         if ($can_modify || !empty($my_row)) {
             $Bootstrap3Editable     = new Bootstrap3Editable();
@@ -191,11 +207,16 @@ class Tad_search
         $xoopsTpl->assign('Bootstrap3EditableCode', $Bootstrap3EditableCode);
 
         //將 uid 編號轉換成使用者姓名（或帳號）
-        $uid_name        = Utility::get_name_by_uid($uid);
+        $uid_name        = Utility::get_name_by_uid((int) ($all['uid'] ?? 0));
         $all['uid_name'] = $uid_name;
 
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('tad_search_destroy_func', "{$_SERVER['PHP_SELF']}?op=tad_search_destroy&id=", "id");
+        $SweetAlert2 = new SweetAlert2();
+        $SweetAlert2->setVar('method', 'post');
+        $SweetAlert2->render('tad_search_destroy_func', $_SERVER['PHP_SELF'], [
+            'op'                  => 'tad_search_destroy',
+            'XOOPS_TOKEN_REQUEST' => $GLOBALS['xoopsSecurity']->createToken(),
+            'id',
+        ]);
 
         $BootstrapTable        = BootstrapTable::render();
         $all['BootstrapTable'] = $BootstrapTable;
@@ -206,7 +227,7 @@ class Tad_search
         $TadDataCenter->set_col('config', $id);
         $config = $TadDataCenter->getData();
         foreach ($config as $config_name => $config_value) {
-            $all[$config_name] = $config_value[0];
+            $all[$config_name] = $config_value[0] ?? '';
         }
 
         $TadDataCenter->set_col('id', $id);
@@ -216,7 +237,7 @@ class Tad_search
 
         // 第一行資料，就是標題
         $data_arr = $TadDataCenter->getData();
-        $heads    = $data_arr[1];
+        $heads    = isset($data_arr[1]) && is_array($data_arr[1]) ? $data_arr[1] : [];
         unset($data_arr[1]);
 
         $all_ok = $name_col = $search_col = $hide_col = $filter_col = [];
@@ -227,7 +248,7 @@ class Tad_search
             $hide_col[$key]   = isset($columns_arr[$col_title]['hide']) ? $columns_arr[$col_title]['hide'] : 0;
             $filter_col[$key] = isset($columns_arr[$col_title]['filter']) ? $columns_arr[$col_title]['filter'] : 0;
             $all_ok[$key]     = empty($columns_arr[$col_title]['groups']) || array_intersect($groups, $columns_arr[$col_title]['groups']) ? 1 : 0;
-            $name_col[$key]   = (isset($columns_arr[$col_title]['type']) && $columns_arr[$col_title]['type']) == _MD_TADSEARCH_NAME ? 1 : 0;
+            $name_col[$key]   = (isset($columns_arr[$col_title]['type']) && $columns_arr[$col_title]['type'] == _MD_TADSEARCH_NAME) ? 1 : 0;
             if (isset($columns_arr[$col_title]['search']) && $columns_arr[$col_title]['search']) {
                 $search_col[$key] = $columns_arr[$col_title]['search'];
 
@@ -265,12 +286,10 @@ class Tad_search
             foreach ($data_arr as $row => $row_data) {
                 $unset = false;
                 foreach ($row_data as $col => $value) {
-                    // Utility::dd($key_value);
-                    if (isset($key_value[$col]) && $key_value[$col] != '') {
+                    if (isset($key_value[$col]) && $key_value[$col] != '' && isset($search_form[$col]['rule'])) {
                         if ($search_form[$col]['rule'] == 'same' && $value != $key_value[$col]) {
                             $unset = true;
-                        } elseif ($search_form[$col]['rule'] == 'like' && strpos($value, $key_value[$col]) === false) {
-                            // Utility::dd($key_value[$col]);
+                        } elseif ($search_form[$col]['rule'] == 'like' && strpos((string) $value, (string) $key_value[$col]) === false) {
                             $unset = true;
                         }
                     }
@@ -282,33 +301,44 @@ class Tad_search
         }
 
         krsort($data_arr, SORT_NUMERIC);
-        // Utility::dd($data_arr);
 
         $content_arr = [];
+        $url_mode    = $all['url_mode'] ?? 'full';
         foreach ($data_arr as $key => $data) {
-            $val['pkid'] = $key;
+            $val         = [];
+            $val['pkid'] = (int) $key;
             foreach ($data as $k => $v) {
-                if ($hide_col[$k] != 1) {
-                    if ($all_ok[$k]) {
-                        if ($name_col[$k] && !$xoopsUser) {
-                            $v = substr_replace($v, 'O', 3, 3);
-                        } elseif (substr($v, 0, 4) == "http") {
-                            if (empty($my_row) || (!$can_modify && !in_array($key, $my_row))) {
-                                if ($mode != 'edit') {
-                                    if ($all['url_mode'] == "short") {
-                                        $v = "<a href='{$v}' target='_blank'>" . _MD_TADSEARCH_URL . "</a>";
-                                    } else {
-                                        $v = "<a href='{$v}' target='_blank'>{$v}</a>";
-                                    }
-                                }
+                if (isset($hide_col[$k]) && $hide_col[$k] != 1) {
+                    if (!empty($all_ok[$k])) {
+                        $str_v = (string) ($v ?? '');
+                        if (!empty($name_col[$k]) && !$xoopsUser) {
+                            $len   = mb_strlen($str_v, 'UTF-8');
+                            $str_v = $len >= 2
+                                ? mb_substr($str_v, 0, 1, 'UTF-8') . 'O' . mb_substr($str_v, 2, null, 'UTF-8')
+                                : $str_v;
+                            $val[$k] = htmlspecialchars($str_v, ENT_QUOTES, 'UTF-8');
+                        } elseif (preg_match('/^https?:\/\//i', $str_v)) {
+                            if ((empty($my_row) || (!$can_modify && !in_array((int) $key, $my_row, true))) && $mode != 'edit') {
+                                $safe_url = htmlspecialchars($str_v, ENT_QUOTES, 'UTF-8');
+                                $link_txt = ($url_mode == "short") ? _MD_TADSEARCH_URL : $safe_url;
+                                $val[$k]  = "<a href=\"{$safe_url}\" target=\"_blank\" rel=\"noopener noreferrer\">{$link_txt}</a>";
+                            } else {
+                                $val[$k] = htmlspecialchars($str_v, ENT_QUOTES, 'UTF-8');
                             }
-                        } elseif (strpos($v, "|http") !== false && $mode != 'edit') {
-                            $link_var = explode('|', $v);
-                            $v        = "<a href='{$link_var[1]}' target='_blank'>{$link_var[0]}</a>";
+                        } elseif (strpos($str_v, "|http") !== false && $mode != 'edit') {
+                            $link_var = explode('|', $str_v, 2);
+                            if (isset($link_var[1]) && preg_match('/^https?:\/\//i', $link_var[1])) {
+                                $safe_url = htmlspecialchars($link_var[1], ENT_QUOTES, 'UTF-8');
+                                $safe_txt = htmlspecialchars($link_var[0], ENT_QUOTES, 'UTF-8');
+                                $val[$k]  = "<a href=\"{$safe_url}\" target=\"_blank\" rel=\"noopener noreferrer\">{$safe_txt}</a>";
+                            } else {
+                                $val[$k] = htmlspecialchars($str_v, ENT_QUOTES, 'UTF-8');
+                            }
+                        } else {
+                            $val[$k] = htmlspecialchars($str_v, ENT_QUOTES, 'UTF-8');
                         }
-                        $val[$k] = $v;
                     } else {
-                        $val[$k] = '<span class="text-muted">' . _MD_TADSEARCH_NO_VIEW_PRIVILEGES . '</span>';
+                        $val[$k] = '<span class="text-secondary">' . _MD_TADSEARCH_NO_VIEW_PRIVILEGES . '</span>';
                     }
                 }
             }
@@ -317,7 +347,7 @@ class Tad_search
 
         $all['heads']       = $heads;
         $all['contents']    = $data_arr;
-        $all['json']        = json_encode($content_arr, 256);
+        $all['json']        = json_encode($content_arr, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
         $all['total']       = count($data_arr);
         $all['all_ok']      = $all_ok;
         $all['name_col']    = $name_col;
@@ -329,6 +359,7 @@ class Tad_search
         $all['is_search']   = $is_search;
         $all['search_form'] = $search_form;
         $all['key_value']   = $key_value;
+        $all['ajax_token']  = $GLOBALS['xoopsSecurity']->createToken();
 
         if ($mode == "return") {
             return $all;
@@ -371,7 +402,7 @@ class Tad_search
         global $xoopsDB, $xoopsModule;
 
         if (empty($where_arr)) {
-            redirect_header($_SERVER['HTTP_REFERER'], 3, _MD_TADSEARCH_NO_QUERY_CRITERIA . __FILE__ . __LINE__);
+            redirect_header('index.php', 3, _MD_TADSEARCH_NO_QUERY_CRITERIA);
         }
 
         $and_where = Tools::get_and_where($where_arr);
@@ -421,9 +452,10 @@ class Tad_search
 
         foreach ($tad_search as $key => $value) {
             $value = Tools::filter($key, $value, 'edit', self::$filter_arr);
-            $$key  = isset($tad_search[$key]) ? $tad_search[$key] : $def[$key];
             $xoopsTpl->assign($key, $value);
         }
+        $content     = (string) ($tad_search['content'] ?? '');
+        $columns_arr = is_array($tad_search['columns_arr'] ?? null) ? $tad_search['columns_arr'] : [];
 
         $op = (!empty($id)) ? "tad_search_update" : "tad_search_store";
         $xoopsTpl->assign('next_op', $op);
@@ -432,7 +464,7 @@ class Tad_search
         $formValidator->render();
 
         //說明
-        $ck = new CkEditor("tad_search", "content", $content);
+        $ck = new CkEditor($mod_name, "content", $content);
         $ck->setHeight(150);
         $editor = $ck->render();
         $xoopsTpl->assign('content_editor', $editor);
@@ -445,7 +477,8 @@ class Tad_search
 
         $group_form = [];
         foreach ($columns_arr as $col_title => $column) {
-            $SelectCheckGroup_name  = new \XoopsFormSelectGroup(_MD_TADSEARCH_SELECT_GROUPS, "columns[$col_title][groups]", true, $column['groups'], 3, true);
+            $col_groups             = isset($column['groups']) && is_array($column['groups']) ? $column['groups'] : [];
+            $SelectCheckGroup_name  = new \XoopsFormSelectGroup(_MD_TADSEARCH_SELECT_GROUPS, "columns[$col_title][groups]", true, $col_groups, 3, true);
             $group_form[$col_title] = $SelectCheckGroup_name->render();
         }
         $xoopsTpl->assign("group_form", $group_form);
@@ -468,6 +501,7 @@ class Tad_search
         foreach ($config as $config_name => $config_value) {
             $xoopsTpl->assign($config_name, $config_value[0]);
         }
+        $xoopsTpl->assign('has_tad_base', self::has_tad_base());
     }
 
     //新增資料到 tad_search 中
@@ -477,17 +511,32 @@ class Tad_search
         Tools::chk_is_adm('', '', __FILE__, __LINE__);
 
         //XOOPS表單安全檢查
-        if (empty($data_arr)) {
+        $is_post_form = empty($data_arr);
+        if ($is_post_form) {
             Utility::xoops_security_check();
-            $data_arr = $_POST;
-        }
-
-        foreach ($data_arr as $key => $value) {
-            $$key = Tools::filter($key, $value, 'edit', self::$filter_arr);
+            $title         = trim(Request::getString('title', '', 'POST'));
+            $content       = \XoopsModules\Tadtools\Wcag::amend(trim(Request::getText('content', '', 'POST')));
+            $columns_raw   = Request::getArray('columns', [], 'POST');
+            $columns       = json_encode($columns_raw, JSON_UNESCAPED_UNICODE);
+            $enable        = Request::getString('enable', '1', 'POST') === '0' ? '0' : '1';
+            $view_groups   = Request::getArray('view_groups', [], 'POST');
+            $add_groups    = Request::getArray('add_groups', [], 'POST');
+            $modify_groups = Request::getArray('modify_groups', [], 'POST');
+            $del_groups    = Request::getArray('del_groups', [], 'POST');
+        } else {
+            $title         = trim((string) ($data_arr['title'] ?? ''));
+            $content       = \XoopsModules\Tadtools\Wcag::amend(trim((string) ($data_arr['content'] ?? '')));
+            $columns_raw   = $data_arr['columns'] ?? [];
+            $columns       = is_string($columns_raw) ? $columns_raw : json_encode($columns_raw, JSON_UNESCAPED_UNICODE);
+            $enable        = ((string) ($data_arr['enable'] ?? '1') === '0') ? '0' : '1';
+            $view_groups   = isset($data_arr['view_groups']) && is_array($data_arr['view_groups']) ? $data_arr['view_groups'] : [];
+            $add_groups    = isset($data_arr['add_groups']) && is_array($data_arr['add_groups']) ? $data_arr['add_groups'] : [];
+            $modify_groups = isset($data_arr['modify_groups']) && is_array($data_arr['modify_groups']) ? $data_arr['modify_groups'] : [];
+            $del_groups    = isset($data_arr['del_groups']) && is_array($data_arr['del_groups']) ? $data_arr['del_groups'] : [];
         }
 
         //取得使用者編號
-        $uid         = ($xoopsUser) ? $xoopsUser->uid() : 0;
+        $uid         = ($xoopsUser) ? (int) $xoopsUser->uid() : 0;
         $update_date = date("Y-m-d H:i:s", xoops_getUserTimestamp(time()));
 
         $mod_name = $xoopsModule->dirname();
@@ -501,7 +550,7 @@ class Tad_search
         ) VALUES (?, ?, ?, ?, ?, ?)";
         $params = [$title, $content, $columns, $uid, $update_date, $enable];
 
-        Utility::query($sql, 'sssiss', $params) or Utility::web_error($sql, __FILE__, __LINE__);
+        Utility::query($sql, 'sssiss', $params);
 
         //取得最後新增資料的流水編號
         $id = $xoopsDB->getInsertId();
@@ -524,41 +573,67 @@ class Tad_search
         global $xoopsDB, $xoopsUser, $xoopsModule;
         Tools::chk_is_adm('', '', __FILE__, __LINE__);
 
-        $and_where = Tools::get_and_where($where_rule);
-        $mod_name  = $xoopsModule->dirname();
+        $mod_name     = $xoopsModule->dirname();
+        $id           = isset($where_rule['id']) ? (int) $where_rule['id'] : Request::getInt('id', 0, 'POST');
+        $allowed_cols = ['title', 'content', 'columns', 'uid', 'update_date', 'enable'];
 
         if (!empty($data_arr)) {
-            $col_arr = [];
-
+            $set_parts = [];
+            $types     = '';
+            $params    = [];
             foreach ($data_arr as $key => $value) {
-                $value     = Tools::filter($key, $value, 'write', self::$filter_arr);
-                $col_arr[] = "`$key` = '{$value}'";
+                if (!in_array($key, $allowed_cols, true)) {
+                    continue;
+                }
+                if ($key === 'columns') {
+                    $value = is_string($value) ? $value : json_encode($value, JSON_UNESCAPED_UNICODE);
+                } elseif ($key === 'content') {
+                    $value = \XoopsModules\Tadtools\Wcag::amend(trim((string) $value));
+                } elseif ($key === 'uid') {
+                    $value = (int) $value;
+                } else {
+                    $value = trim((string) $value);
+                }
+                $set_parts[] = "`{$key}` = ?";
+                $types      .= ($key === 'uid') ? 'i' : 's';
+                $params[]    = $value;
             }
-            $update_cols = implode(', ', $col_arr);
-            $sql         = "UPDATE `" . $xoopsDB->prefix($mod_name) . "` SET
-            $update_cols WHERE 1 $and_where";
-        } else {
-            //XOOPS表單安全檢查
-            Utility::xoops_security_check(__FILE__, __LINE__);
-
-            foreach ($_POST as $key => $value) {
-                $$key = Tools::filter($key, $value, 'write', self::$filter_arr);
+            if (!empty($set_parts) && $id > 0) {
+                $sql      = "UPDATE `" . $xoopsDB->prefix($mod_name) . "` SET " . implode(', ', $set_parts) . " WHERE `id` = ?";
+                $types   .= 'i';
+                $params[] = $id;
+                Utility::query($sql, $types, $params);
             }
-
-            //取得使用者編號
-            $uid         = ($xoopsUser) ? $xoopsUser->uid() : 0;
-            $update_date = date("Y-m-d H:i:s", xoops_getUserTimestamp(time()));
-
-            $sql = "UPDATE `" . $xoopsDB->prefix($mod_name) . "` SET
-            `title` = '{$title}',
-            `content` = '{$content}',
-            `columns` = '{$columns}',
-            `uid` = '{$uid}',
-            `update_date` = '{$update_date}',
-            `enable` = '{$enable}'
-            WHERE 1 $and_where";
+            return $id;
         }
-        $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+
+        //XOOPS表單安全檢查
+        Utility::xoops_security_check(__FILE__, __LINE__);
+
+        $title         = trim(Request::getString('title', '', 'POST'));
+        $content       = \XoopsModules\Tadtools\Wcag::amend(trim(Request::getText('content', '', 'POST')));
+        $columns_raw   = Request::getArray('columns', [], 'POST');
+        $columns       = json_encode($columns_raw, JSON_UNESCAPED_UNICODE);
+        $enable        = Request::getString('enable', '1', 'POST') === '0' ? '0' : '1';
+        $view_groups   = Request::getArray('view_groups', [], 'POST');
+        $add_groups    = Request::getArray('add_groups', [], 'POST');
+        $modify_groups = Request::getArray('modify_groups', [], 'POST');
+        $del_groups    = Request::getArray('del_groups', [], 'POST');
+
+        //取得使用者編號
+        $uid         = ($xoopsUser) ? (int) $xoopsUser->uid() : 0;
+        $update_date = date("Y-m-d H:i:s", xoops_getUserTimestamp(time()));
+
+        $sql = "UPDATE `" . $xoopsDB->prefix($mod_name) . "` SET
+            `title` = ?,
+            `content` = ?,
+            `columns` = ?,
+            `uid` = ?,
+            `update_date` = ?,
+            `enable` = ?
+            WHERE `id` = ?";
+        $params = [$title, $content, $columns, $uid, $update_date, $enable, $id];
+        Utility::query($sql, 'sssissi', $params);
 
         $TadDataCenter = new TadDataCenter($mod_name);
         $TadDataCenter->set_col('config', $id);
@@ -571,13 +646,19 @@ class Tad_search
         return $id;
     }
 
-    //刪除tad_search某筆資料資料
+    //刪除tad_search某筆資料
     public static function destroy($id = '')
     {
         global $xoopsDB, $xoopsModule;
         Tools::chk_is_adm('', '', __FILE__, __LINE__);
 
-        if (empty($id)) {
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+            redirect_header($_SERVER['PHP_SELF'], 3, _MD_TADSEARCH_NO_PRIVILEGES);
+        }
+        Utility::xoops_security_check(__FILE__, __LINE__);
+
+        $id = (int) $id;
+        if ($id <= 0) {
             return;
         }
 
@@ -585,21 +666,18 @@ class Tad_search
         $TadDataCenter = new TadDataCenter($mod_name);
         $TadDataCenter->set_col('id', $id);
         $TadDataCenter->delData();
+        $TadDataCenter->set_col('uid_row', $id);
+        $TadDataCenter->delData();
+        $TadDataCenter->set_col('config', $id);
+        $TadDataCenter->delData();
 
-        $and = '';
-        if ($id) {
-            $and .= "and `id` = '$id'";
-        }
-
-        $sql = "DELETE FROM `" . $xoopsDB->prefix($mod_name) . "`
-        WHERE 1 $and";
-        $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql = "DELETE FROM `" . $xoopsDB->prefix($mod_name) . "` WHERE `id` = ?";
+        Utility::query($sql, 'i', [$id]);
 
         Utility::del_perm($id, 'view');
         Utility::del_perm($id, 'add');
         Utility::del_perm($id, 'modify');
         Utility::del_perm($id, 'del');
-
     }
 
     //匯入資料
@@ -610,50 +688,83 @@ class Tad_search
         $TadDataCenter = new TadDataCenter($mod_name);
 
         Tools::chk_is_adm('', '', __FILE__, __LINE__);
+
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+            redirect_header($_SERVER['PHP_SELF'], 3, _MD_TADSEARCH_NO_PRIVILEGES);
+        }
+        Utility::xoops_security_check(__FILE__, __LINE__);
+
+        if (empty($_FILES['excel_file']) || ($_FILES['excel_file']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+            redirect_header($_SERVER['PHP_SELF'], 3, _MD_TADSEARCH_NO_QUERY_CRITERIA);
+        }
+
+        $tmp_name  = $_FILES['excel_file']['tmp_name'] ?? '';
+        $orig_name = basename((string) ($_FILES['excel_file']['name'] ?? ''));
+        $ext       = strtolower(pathinfo($orig_name, PATHINFO_EXTENSION));
+        if ($ext !== 'xlsx' || !is_uploaded_file($tmp_name)) {
+            redirect_header($_SERVER['PHP_SELF'], 3, _MD_TADSEARCH_NO_PRIVILEGES);
+        }
+
+        // 驗證檔案開頭為 ZIP magic bytes（xlsx 實質為 ZIP 壓縮檔）
+        $fh    = @fopen($tmp_name, 'rb');
+        $magic = $fh ? fread($fh, 4) : '';
+        if ($fh) {
+            fclose($fh);
+        }
+        if ($magic !== "PK\x03\x04") {
+            redirect_header($_SERVER['PHP_SELF'], 3, _MD_TADSEARCH_NO_PRIVILEGES);
+        }
+
+        if (!self::has_tad_base()) {
+            redirect_header($_SERVER['PHP_SELF'], 3, _MD_TADSEARCH_NEED_TAD_BASE);
+        }
+
+        $id = (int) $id;
         if (!empty($id)) {
             $TadDataCenter->set_col('id', $id);
             $TadDataCenter->delData();
             $TadDataCenter->set_col('uid_row', $id);
             $TadDataCenter->delData();
-
         } elseif (empty($id) || $mode == "store") {
-            $title = $_FILES['excel_file']['name'];
-            $id    = self::store(['title' => substr($title, 0, -5), 'enable' => 1]);
+            $title = pathinfo($orig_name, PATHINFO_FILENAME);
+            $id    = self::store(['title' => $title, 'enable' => 1]);
         }
 
-        require_once XOOPS_ROOT_PATH . '/modules/tadtools/vendor/phpoffice/phpexcel/Classes/PHPExcel/IOFactory.php';
+        require_once XOOPS_ROOT_PATH . '/modules/tad_base/vendor/autoload.php';
 
-        $reader    = \PHPExcel_IOFactory::createReader('Excel2007');
-        $PHPExcel  = $reader->load($_FILES['excel_file']['tmp_name']); // 檔案名稱
-        $sheet     = $PHPExcel->getSheet(0);                           // 讀取第一個工作表(編號從 0 開始)
-        $maxCell   = $PHPExcel->getActiveSheet()->getHighestRowAndColumn();
-        $maxColumn = self::getIndex($maxCell['column']);
+        $reader      = \PhpOffice\PhpSpreadsheet\IOFactory::createReader('Xlsx');
+        $spreadsheet = $reader->load($tmp_name);
+        $sheet       = $spreadsheet->getSheet(0);
+        $maxCell     = $sheet->getHighestRowAndColumn();
+        $maxColumn   = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::columnIndexFromString($maxCell['column']);
 
-        // 一次讀一列
+        // 一次讀一列（PhpSpreadsheet 為 1-based 欄索引，存入資料仍維持 0-based 以相容既有資料）
         $xlsx_data = $columns = $type = $my_row = [];
         for ($row = 1; $row <= $maxCell['row']; $row++) {
             // 讀出每一格
-            for ($col = 0; $col <= $maxColumn; $col++) {
+            for ($colIdx = 1; $colIdx <= $maxColumn; $colIdx++) {
+                $col  = $colIdx - 1;
+                $cell = $sheet->getCell([$colIdx, $row]);
 
                 if (isset($type[$col]) && $type[$col] == _MD_TADSEARCH_DATE) {
-                    if (\PHPExcel_Shared_Date::isDateTime($sheet->getCellByColumnAndRow($col, $row))) {
-                        $val = \PHPExcel_Shared_Date::ExcelToPHPObject($sheet->getCellByColumnAndRow($col, $row)->getValue())->format('Y-m-d');
+                    if (\PhpOffice\PhpSpreadsheet\Shared\Date::isDateTime($cell) && is_numeric($cell->getValue())) {
+                        $val = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($cell->getValue())->format('Y-m-d');
                     } else {
-                        $val = $sheet->getCellByColumnAndRow($col, $row)->getCalculatedValue();
+                        $val = $cell->getCalculatedValue();
                     }
                 } elseif (isset($type[$col]) && $type[$col] == _MD_TADSEARCH_DATETIME) {
-                    if (\PHPExcel_Shared_Date::isDateTime($sheet->getCellByColumnAndRow($col, $row))) {
-                        $val = \PHPExcel_Shared_Date::ExcelToPHPObject($sheet->getCellByColumnAndRow($col, $row)->getValue())->format('Y-m-d H:i:s');
+                    if (\PhpOffice\PhpSpreadsheet\Shared\Date::isDateTime($cell) && is_numeric($cell->getValue())) {
+                        $val = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($cell->getValue())->format('Y-m-d H:i:s');
                     } else {
-                        $val = $sheet->getCellByColumnAndRow($col, $row)->getCalculatedValue();
+                        $val = $cell->getCalculatedValue();
                     }
                 } elseif (isset($type[$col]) && $type[$col] == _MD_TADSEARCH_TEXT) {
-                    $val = $sheet->getCellByColumnAndRow($col, $row)->getValue();
+                    $val = $cell->getValue();
                 } else {
-                    $val = $sheet->getCellByColumnAndRow($col, $row)->getCalculatedValue();
+                    $val = $cell->getCalculatedValue();
                 }
 
-                $val = trim($val);
+                $val = trim((string) $val);
 
                 if ($row == 1) {
                     if (empty($val)) {
@@ -734,7 +845,7 @@ class Tad_search
 
         // 驗證輸入是否符合格式
         if (!preg_match('/^[A-Z]+$/', $let)) {
-            throw new InvalidArgumentException('Invalid column format. Only uppercase letters are allowed.');
+            throw new \InvalidArgumentException('Invalid column format. Only uppercase letters are allowed.');
         }
 
         // 計算數字值
@@ -749,10 +860,27 @@ class Tad_search
         return $num;
     }
 
+    // 檢查是否已安裝並啟用 tad_base（提供 PhpSpreadsheet）
+    public static function has_tad_base()
+    {
+        if (!file_exists(XOOPS_ROOT_PATH . '/modules/tad_base/vendor/autoload.php')) {
+            return false;
+        }
+        $moduleHandler = xoops_gethandler('module');
+        $tadBaseModule = $moduleHandler->getByDirname('tad_base');
+        return is_object($tadBaseModule) && $tadBaseModule->getVar('isactive');
+    }
+
     // 上傳界面
     public static function add()
     {
+        global $xoopsTpl;
         Tools::chk_is_adm('', '', __FILE__, __LINE__, 'index.php');
+
+        include_once XOOPS_ROOT_PATH . "/class/xoopsformloader.php";
+        $token = new \XoopsFormHiddenToken();
+        $xoopsTpl->assign("token_form", $token->render());
+        $xoopsTpl->assign("has_tad_base", self::has_tad_base());
     }
 
 }

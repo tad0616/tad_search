@@ -1,6 +1,8 @@
 <?php
 namespace XoopsModules\Tad_search;
 
+defined('XOOPS_ROOT_PATH') || exit('Restricted access');
+
 /**
  * Tad Search module
  *
@@ -39,6 +41,27 @@ class Update
             while (list($id) = $xoopsDB->fetchRow($result)) {
                 $sql = 'replace into ' . $xoopsDB->prefix('group_permission') . " (`gperm_groupid`, `gperm_itemid`, `gperm_modid`, `gperm_name`) values(2, '$id', '$mid', 'view'), (3, '$id', '$mid', 'view')";
                 $xoopsDB->queryF($sql);
+            }
+        }
+        return true;
+    }
+
+    public static function update_charset_utf8mb4($module)
+    {
+        global $xoopsDB;
+        $dirname = $module->dirname();
+        $tables  = [
+            $xoopsDB->prefix($dirname),
+            $xoopsDB->prefix("{$dirname}_data_center"),
+            $xoopsDB->prefix("{$dirname}_files_center"),
+        ];
+        foreach ($tables as $table) {
+            $sql    = "SELECT `TABLE_COLLATION` FROM `information_schema`.`TABLES` WHERE `TABLE_SCHEMA` = DATABASE() AND `TABLE_NAME` = '" . $xoopsDB->escape($table) . "'";
+            $result = $xoopsDB->query($sql);
+            if ($result && list($collation) = $xoopsDB->fetchRow($result)) {
+                if (stripos((string) $collation, 'utf8mb4') !== 0) {
+                    $xoopsDB->queryF("ALTER TABLE `{$table}` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+                }
             }
         }
         return true;

@@ -16,14 +16,25 @@
  * @author     tad
  * @version    $Id $
  **/
+defined('XOOPS_ROOT_PATH') || exit('Restricted access');
+
 $tad_search_dirname = basename(dirname(__DIR__));
+if (!preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $tad_search_dirname)) {
+    return;
+}
 $function_name = "xoops_module_uninstall_{$tad_search_dirname}";
-$function_code = "
+if (!function_exists($function_name)) {
+    $function_code = "
 function $function_name(\$module)
 {
-    rename(XOOPS_ROOT_PATH . \"/uploads/$tad_search_dirname\". XOOPS_ROOT_PATH . \"/uploads/$tad_search_dirname_bak_\".date('Ymd'));
+    \$src = XOOPS_ROOT_PATH . \"/uploads/{$tad_search_dirname}\";
+    \$dst = XOOPS_ROOT_PATH . \"/uploads/{$tad_search_dirname}_bak_\" . date('Ymd');
+    if (is_dir(\$src)) {
+        rename(\$src, \$dst);
+    }
     return true;
 }
 ";
 
-eval($function_code);
+    eval($function_code);
+}

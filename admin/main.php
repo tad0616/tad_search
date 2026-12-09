@@ -26,11 +26,12 @@ require_once __DIR__ . '/header.php';
 $tad_search_dirname = basename(dirname(__DIR__));
 
 /*-----------變數過濾----------*/
+$single_mode             = (int) ($xoopsModuleConfig['single_mode'] ?? 0);
 $op                      = Request::getString('op');
-$id                      = Request::getInt('id', $xoopsModuleConfig['single_mode']);
+$id                      = Request::getInt('id', $single_mode);
 $mode                    = Request::getString('mode');
 $key_value               = Request::getArray('key_value');
-$_SESSION['single_mode'] = $xoopsModuleConfig['single_mode'];
+$_SESSION['single_mode'] = $single_mode;
 /*-----------執行動作判斷區----------*/
 switch ($op) {
 
@@ -91,7 +92,7 @@ switch ($op) {
 /*-----------秀出結果區--------------*/
 $xoopsTpl->assign('now_op', $op);
 $xoopsTpl->assign('tad_search_dirname', $tad_search_dirname);
-$xoopsTpl->assign('session_tad_search_adm', $_SESSION[$tad_search_dirname . '_adm']);
+$xoopsTpl->assign('session_tad_search_adm', !empty($_SESSION[$tad_search_dirname . '_adm']));
 require_once __DIR__ . '/footer.php';
 
 /*-----------功能函數區----------*/

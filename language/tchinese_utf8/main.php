@@ -91,29 +91,29 @@ define('_MD_TADSEARCH_IMPORT_NOTE', '<li>開啟 MS Office 的 Excel 或 LibreOff
 <li>第一行為標題（一定要有），欄位數不拘，可以中文</li>
 <li>標題可加入以下「格式標籤」來指定格式（含 [ ] 中括號），除姓名外，均需匯入前就設定好：
     <ul>
-    <li><span class="badge bage-light bg-light text-dark">[d]</span> ：date 日期格式</li>
-    <li><span class="badge bage-light bg-light text-dark">[dt]</span> ：date time 日期+時間格式</li>
-    <li><span class="badge bage-light bg-light text-dark">[p]</span> ：phone 電話（手機會自動補 0）</li>
-    <li><span class="badge bage-light bg-light text-dark">[t]</span> ：text 文字格式</li>
-    <li><span class="badge bage-light bg-light text-dark">[n]</span> ：name 姓名（訪客觀看時會自動隱藏第二個字）</li>
+    <li><span class="badge bg-light text-dark">[d]</span> ：date 日期格式</li>
+    <li><span class="badge bg-light text-dark">[dt]</span> ：date time 日期+時間格式</li>
+    <li><span class="badge bg-light text-dark">[p]</span> ：phone 電話（手機會自動補 0）</li>
+    <li><span class="badge bg-light text-dark">[t]</span> ：text 文字格式</li>
+    <li><span class="badge bg-light text-dark">[n]</span> ：name 姓名（訪客觀看時會自動隱藏第二個字）</li>
     </ul>
 </li>
 <li>標題可加入以下「搜尋標籤」來指定相關設定（含 ( ) 小括號）：
     <ul>
-        <li><span class="badge bage-light bg-light text-dark">(g)</span> ：登入才能看到</li>
-        <li><span class="badge bage-light bg-light text-dark">(h)</span> ：不顯示於畫面上</li>
-        <li><span class="badge bage-light bg-light text-dark">(f)</span> ：加入篩選</li>
-        <li><span class="badge bage-light bg-light text-dark">(e)</span> ：搜尋時，用來綁定登入者Email作為搜尋條件</li>
-        <li><span class="badge bage-light bg-light text-dark">(n)</span> ：搜尋時，用來綁定登入者姓名作為搜尋條件</li>
-        <li><span class="badge bage-light bg-light text-dark">(s)</span> ：搜尋時，用來綁定登入者學校代碼作為搜尋條件</li>
-        <li><span class="badge bage-light bg-light text-dark">(%)</span> ：搜尋時，（非必填）只要部份符合即可</li>
-        <li><span class="badge bage-light bg-light text-dark">(%%)</span> ：搜尋時，（必填）只要部份符合即可</li>
-        <li><span class="badge bage-light bg-light text-dark">(=)</span> ：搜尋時，（非必填）要完全符合才行</li>
-        <li><span class="badge bage-light bg-light text-dark">(==)</span> ：搜尋時，（必填）要完全符合才行</li>
+        <li><span class="badge bg-light text-dark">(g)</span> ：登入才能看到</li>
+        <li><span class="badge bg-light text-dark">(h)</span> ：不顯示於畫面上</li>
+        <li><span class="badge bg-light text-dark">(f)</span> ：加入篩選</li>
+        <li><span class="badge bg-light text-dark">(e)</span> ：搜尋時，用來綁定登入者Email作為搜尋條件</li>
+        <li><span class="badge bg-light text-dark">(n)</span> ：搜尋時，用來綁定登入者姓名作為搜尋條件</li>
+        <li><span class="badge bg-light text-dark">(s)</span> ：搜尋時，用來綁定登入者學校代碼作為搜尋條件</li>
+        <li><span class="badge bg-light text-dark">(%)</span> ：搜尋時，（非必填）只要部份符合即可</li>
+        <li><span class="badge bg-light text-dark">(%%)</span> ：搜尋時，（必填）只要部份符合即可</li>
+        <li><span class="badge bg-light text-dark">(=)</span> ：搜尋時，（非必填）要完全符合才行</li>
+        <li><span class="badge bg-light text-dark">(==)</span> ：搜尋時，（必填）要完全符合才行</li>
     </ul>
 </li>
 <li>同一個標題可以有一個「格式標籤」和多個「搜尋標籤」，前後位置不拘。例如：
-<img src="images/demo.png" class="img-responsive img-fluid"></li>
+<img src="images/demo.png" class="img-fluid" alt="Excel 標題格式與搜尋標籤設定範例"></li>
 <li>儲存格內容若是純網址（http 或 https 開頭），會自動加上連結</li>
 <li>儲存格中若欲自訂連結文字，可用「顯示文字<span style="color:red">|</span>https://連結網址」，即可在顯示文字上，自動加上連結</li>
 <li>第二行起均為內容行，行數不拘，盡可能完整</li>
@@ -147,3 +147,4 @@ define('_MD_TADSEARCH_VIEW_MODE', '回瀏覽模式');
 define('_MD_TADSEARCH_FILL', '請填寫');
 define('_MD_TADSEARCH_EMPTY', '未填');
 define('_MD_TADSEARCH_INDEX', '查詢系統');
+define('_MD_TADSEARCH_NEED_TAD_BASE', '此功能需要安裝並啟用「Tad Base 工具包（tad_base）」模組才能使用，請先安裝 tad_base 模組。');

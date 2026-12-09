@@ -22,22 +22,29 @@ if (!class_exists('XoopsModules\Tad_search\Tad_search')) {
  **/
 
 $mod_name = basename(dirname(dirname(__FILE__)));
-if ($mod_name != 'tad_search') {
-    eval("function {$mod_name}_show(\$options){
-        return tad_search_show(\$options);
-    }");
-    eval("function {$mod_name}_show_edit(\$options){
-        return tad_search_show_edit(\$options);
-    }");
+if ($mod_name != 'tad_search' && preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $mod_name)) {
+    if (!function_exists("{$mod_name}_show")) {
+        eval("function {$mod_name}_show(\$options){
+            return tad_search_show(\$options);
+        }");
+    }
+    if (!function_exists("{$mod_name}_show_edit")) {
+        eval("function {$mod_name}_show_edit(\$options){
+            return tad_search_show_edit(\$options);
+        }");
+    }
 }
 
 //區塊主函式 (tad_search_show)
 if (!function_exists('tad_search_show')) {
     function tad_search_show($options = '')
     {
-        $mod_name          = $options[0];
+        $mod_name = (string) ($options[0] ?? 'tad_search');
+        if (!preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $mod_name)) {
+            return [];
+        }
         $block['mod_name'] = $mod_name;
-        $block['id']       = $options[1] ? (int) $options[1] : 1;
+        $block['id']       = !empty($options[1]) ? (int) $options[1] : 1;
         $block['content']  = Tad_search::show($mod_name, ['enable' => 1, 'id' => $block['id']], [], 'return');
         return $block;
     }
@@ -47,29 +54,32 @@ if (!function_exists('tad_search_show')) {
 if (!function_exists('tad_search_show_edit')) {
     function tad_search_show_edit($options = '')
     {
-
-        $options[1] = $options[1] ? (int) $options[1] : 1;
-
-        $mod_name = $options[0];
-        // $mod_name = basename(dirname(dirname(__FILE__)));
+        $selected_id = !empty($options[1]) ? (int) $options[1] : 1;
+        $mod_name    = (string) ($options[0] ?? 'tad_search');
+        if (!preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $mod_name)) {
+            $mod_name = 'tad_search';
+        }
         $all_search = Tad_search::get_all($mod_name, ['enable' => 1]);
+        $option     = '';
         foreach ($all_search as $search) {
-            $selected = $options[1] == $search['id'] ? 'selected' : '';
-            $option .= "<option value='{$search['id']}' $selected>{$search['title']}</option>";
+            $selected   = $selected_id == $search['id'] ? 'selected' : '';
+            $safe_title = htmlspecialchars((string) $search['title'], ENT_QUOTES, 'UTF-8');
+            $option    .= "<option value='" . (int) $search['id'] . "' {$selected}>{$safe_title}</option>";
         }
 
-        $form = "
+        $safe_mod_name = htmlspecialchars($mod_name, ENT_QUOTES, 'UTF-8');
+        $form          = "
         <ol class='my-form'>
             <li class='my-row'>
-                <lable class='my-label'>模組目錄（沒事勿改）</lable>
+                <label class='my-label' for='tad_search_show_mod_name'>模組目錄（沒事勿改）</label>
                 <div class='my-content'>
-                    <input type='text' name='options[0]' class='my-input' value='" . $mod_name . "'>
+                    <input type='text' id='tad_search_show_mod_name' name='options[0]' class='my-input' value='{$safe_mod_name}'>
                 </div>
             </li>
             <li class='my-row'>
-                <lable class='my-label'>請指定一個資料查詢</lable>
+                <label class='my-label' for='tad_search_show_id'>請指定一個資料查詢</label>
                 <div class='my-content'>
-                    <select name='options[1]' class='my-input'>
+                    <select id='tad_search_show_id' name='options[1]' class='my-input'>
                         <option value=''></option>
                         {$option}
                     </select>

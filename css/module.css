@@ -98,20 +98,20 @@ ul {
   color:rgb(255, 255, 255);
 }
 
-.tooltip.bs-tooltip-right .arrow:before {
-  border-right-color: #3c65b1 !important;
+.tooltip.bs-tooltip-end .tooltip-arrow::before {
+  border-right-color: #1f4488 !important;
 }
 
-.tooltip.bs-tooltip-left .arrow:before {
-  border-left-color: #3c65b1 !important;
+.tooltip.bs-tooltip-start .tooltip-arrow::before {
+  border-left-color: #1f4488 !important;
 }
 
-.tooltip.bs-tooltip-bottom .arrow:before {
-  border-bottom-color: #3c65b1 !important;
+.tooltip.bs-tooltip-bottom .tooltip-arrow::before {
+  border-bottom-color: #1f4488 !important;
 }
 
-.tooltip.bs-tooltip-top .arrow:before {
-  border-top-color: #3c65b1 !important;
+.tooltip.bs-tooltip-top .tooltip-arrow::before {
+  border-top-color: #1f4488 !important;
 }
 
 .bar {
@@ -200,4 +200,93 @@ label {
 
 @media (max-width: 768px) {
 
+}
+
+/* 無障礙 AAA 高對比與語意表格樣式（限定於本模組容器內） */
+.tad-search-wrap .tad-search-table thead th {
+  background-color: #e6eff8;
+  color: #1a2430;
+  font-weight: 700;
+  border-bottom: 2px solid #9ab4ce;
+}
+
+.tad-search-wrap .btn-primary {
+  background-color: #0b4a99;
+  border-color: #0b4a99;
+  color: #ffffff;
+}
+.tad-search-wrap .btn-primary:hover,
+.tad-search-wrap .btn-primary:focus-visible {
+  background-color: #083875;
+  border-color: #083875;
+  color: #ffffff;
+}
+
+.tad-search-wrap .btn-success {
+  background-color: #135e34;
+  border-color: #135e34;
+  color: #ffffff;
+}
+.tad-search-wrap .btn-success:hover,
+.tad-search-wrap .btn-success:focus-visible {
+  background-color: #0d4726;
+  border-color: #0d4726;
+  color: #ffffff;
+}
+
+.tad-search-wrap .btn-danger {
+  background-color: #9e1b24;
+  border-color: #9e1b24;
+  color: #ffffff;
+}
+.tad-search-wrap .btn-danger:hover,
+.tad-search-wrap .btn-danger:focus-visible {
+  background-color: #7d141c;
+  border-color: #7d141c;
+  color: #ffffff;
+}
+
+.tad-search-wrap .btn-warning {
+  background-color: #f5c23b;
+  border-color: #d9a416;
+  color: #141414;
+}
+.tad-search-wrap .btn-warning:hover,
+.tad-search-wrap .btn-warning:focus-visible {
+  background-color: #e2af26;
+  border-color: #b88a0e;
+  color: #141414;
+}
+
+.tad-search-wrap .btn-info {
+  background-color: #0c5460;
+  border-color: #0c5460;
+  color: #ffffff;
+}
+.tad-search-wrap .btn-info:hover,
+.tad-search-wrap .btn-info:focus-visible {
+  background-color: #083d46;
+  border-color: #083d46;
+  color: #ffffff;
+}
+
+.tad-search-wrap .text-secondary {
+  color: #495057 !important;
+}
+
+.tad-search-wrap a:focus-visible,
+.tad-search-wrap button:focus-visible,
+.tad-search-wrap input:focus-visible,
+.tad-search-wrap select:focus-visible {
+  outline: 3px solid #0b4a99;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tad-search-wrap *,
+  .tad-search-wrap *::before,
+  .tad-search-wrap *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -13,18 +13,23 @@ $id = Request::getInt('id');
 $tad_search_dirname = basename(__DIR__);
 
 $search = Tad_search::get($tad_search_dirname, ['id' => $id]);
+if (empty($search)) {
+    redirect_header('index.php', 3, _MD_TADSEARCH_NO_QUERY_CRITERIA);
+}
 
-Tools::chk_is_adm('', '', __FILE__, __LINE__);
+if (!Tad_search::has_tad_base()) {
+    redirect_header('index.php', 3, _MD_TADSEARCH_NEED_TAD_BASE);
+}
 
-require_once XOOPS_ROOT_PATH . '/modules/tadtools/vendor/phpoffice/phpexcel/Classes/PHPExcel.php'; //引入 PHPExcel 物件庫
-require_once XOOPS_ROOT_PATH . '/modules/tadtools/vendor/phpoffice/phpexcel/Classes/PHPExcel/IOFactory.php'; //引入PHPExcel_IOFactory 物件庫
-$objPHPExcel = new PHPExcel(); //實體化Excel
+require_once XOOPS_ROOT_PATH . '/modules/tad_base/vendor/autoload.php';
+$spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
 //----------內容-----------//
-$title = "{$search['title']}-" . date("Y-m-d-H-i-s");
-$objPHPExcel->setActiveSheetIndex(0); //設定預設顯示的工作表
-$objActSheet = $objPHPExcel->getActiveSheet(); //指定預設工作表為 $objActSheet
-$objActSheet->setTitle($search['title']); //設定標題
-$objPHPExcel->createSheet(); //建立新的工作表，上面那三行再來一次，編號要改
+$raw_title   = preg_replace('/[\r\n"\\\\\/:*?<>|]+/', '_', (string) ($search['title'] ?? 'export'));
+$title       = "{$raw_title}-" . date("Y-m-d-H-i-s");
+$sheet_title = mb_substr($raw_title !== '' ? $raw_title : 'Sheet1', 0, 31, 'UTF-8');
+$spreadsheet->setActiveSheetIndex(0); //設定預設顯示的工作表
+$objActSheet = $spreadsheet->getActiveSheet(); //指定預設工作表為 $objActSheet
+$objActSheet->setTitle($sheet_title); //設定標題
 
 // 抓出標題資料
 
@@ -70,7 +75,7 @@ foreach ($search['columns_arr'] as $col_title => $column) {
         }
     }
 
-    $objActSheet->setCellValueByColumnAndRow($col, 1, $col_title . $tag); //直欄從0開始，橫列從1開始
+    $objActSheet->setCellValue([$col + 1, 1], $col_title . $tag); //直欄從1開始，橫列從1開始
     $col++;
 }
 
@@ -81,22 +86,20 @@ unset($data_arr[1]);
 
 foreach ($data_arr as $row => $data) {
     foreach ($data as $col => $val) {
-        $objActSheet->setCellValueByColumnAndRow($col, $row, $val); //直欄從0開始，橫列從1開始
+        $objActSheet->setCellValue([(int) $col + 1, (int) $row], $val);
     }
 }
 
-// $title = (_CHARSET === 'UTF-8') ? iconv('UTF-8', 'Big5', $title) : $title;
+$safe_filename = rawurlencode($title . '.xlsx');
 header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-header("Content-Disposition: attachment;filename={$title}.xlsx");
+header("Content-Disposition: attachment; filename=\"{$title}.xlsx\"; filename*=UTF-8''{$safe_filename}");
 header('Cache-Control: max-age=0');
-$objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel2007');
+$objWriter = \PhpOffice\PhpSpreadsheet\IOFactory::createWriter($spreadsheet, 'Xlsx');
 
 // 避免excel下載錯誤訊息
-for ($i = 0; $i < ob_get_level(); $i++) {
-    ob_end_flush();
+while (ob_get_level() > 0) {
+    ob_end_clean();
 }
-ob_implicit_flush(1);
-ob_clean();
 $objWriter->setPreCalculateFormulas(false);
 $objWriter->save('php://output');
 exit;

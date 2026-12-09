@@ -1,1 +1,1 @@
-<span data-bs-toggle="tooltip" data-bs-html="true" data-toggle="tooltip" data-html="true" class="ms-1 text-<{$color|default:''}>" title="<{$tip|default:''}>"><i class="fa fa-question-circle" aria-hidden="true"></i></span>
+<button type="button" data-bs-toggle="tooltip" data-bs-html="true" class="btn btn-link p-0 border-0 ms-1 text-<{$color|default:''}>" title="<{$tip|default:''|escape:'html'}>" aria-label="<{$smarty.const._TAD_FOR|default:'說明'}>"><i class="fa fa-question-circle" aria-hidden="true"></i></button>
