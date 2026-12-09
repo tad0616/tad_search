@@ -16,14 +16,15 @@
  * @author     tad
  * @version    $Id $
  **/
-$tad_search_dirname = $xoopsModule->getVar('dirname');
+
 require_once dirname(dirname(dirname(__DIR__))) . '/include/cp_header.php';
+$tad_search_dirname = $xoopsModule->getVar('dirname');
 require_once XOOPS_ROOT_PATH . '/modules/' . $tad_search_dirname . '/preloads/autoloader.php';
 require_once XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
 
 xoops_loadLanguage('main', $tad_search_dirname);
 
-if (! isset($xoopsTpl) || ! is_object($xoopsTpl)) {
+if (!isset($xoopsTpl) || !is_object($xoopsTpl)) {
     require_once XOOPS_ROOT_PATH . '/class/template.php';
     $xoopsTpl = new \XoopsTpl();
 }

@@ -1,5 +1,8 @@
 <?php
 use XoopsModules\Tadtools\Utility;
+if (!class_exists('XoopsModules\Tadtools\Utility')) {
+    require XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
+}
 
 /**
  * Tad Search module
@@ -52,8 +55,8 @@ if (!file_exists(XOOPS_ROOT_PATH . "/uploads/tad_search/{$tad_search_dirname}.sq
 
     CREATE TABLE `{$tad_search_dirname}_files_center` (
     `files_sn` smallint(5) unsigned NOT NULL AUTO_INCREMENT COMMENT '檔案流水號',
-    `col_name` varchar(255) NOT NULL default '' COMMENT '欄位名稱',
-    `col_sn` varchar(255) NOT NULL default '' COMMENT '欄位編號',
+    `col_name` varchar(100) NOT NULL default '' COMMENT '欄位名稱',
+    `col_sn` mediumint(9) unsigned NOT NULL default 0 COMMENT '欄位編號',
     `sort` smallint(5) unsigned NOT NULL default 0 COMMENT '排序',
     `kind` enum('img','file') NOT NULL default 'img' COMMENT '檔案種類',
     `file_name` varchar(255) NOT NULL default '' COMMENT '檔案名稱',
@@ -67,8 +70,9 @@ if (!file_exists(XOOPS_ROOT_PATH . "/uploads/tad_search/{$tad_search_dirname}.sq
     `upload_date` datetime NOT NULL COMMENT '上傳時間',
     `uid` mediumint(8) unsigned NOT NULL default 0 COMMENT '上傳者',
     `tag` varchar(255) NOT NULL default '' COMMENT '註記',
-    PRIMARY KEY (`files_sn`)
-    ) ENGINE=MyISAM;
+    PRIMARY KEY (`files_sn`),
+    KEY `col_name_col_sn` (`col_name`,`col_sn`)
+    ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4;
     ";
 
     fwrite($fp, $sql_content);
@@ -94,36 +98,36 @@ global $xoopsConfig;
 //---模組基本資訊---//
 $modversion['name'] = $tad_search_dirname . _MI_TADSEARCH_NAME;
 // $modversion['version'] = '1.4';
-$modversion['version'] = $_SESSION['xoops_version'] >= 20511 ? '2.0.0-Stable' : '2.0';
+$modversion['version']     = $_SESSION['xoops_version'] >= 20511 ? '2.1.0-Stable' : '2.1';
 $modversion['description'] = _MI_TADSEARCH_DESC;
-$modversion['author'] = _MI_TADSEARCH_AUTHOR;
-$modversion['credits'] = _MI_TADSEARCH_CREDITS;
-$modversion['help'] = 'page=help';
-$modversion['license'] = 'GPL see LICENSE';
-$modversion['image'] = "../../uploads/tad_search/{$tad_search_dirname}.png";
-$modversion['dirname'] = $tad_search_dirname;
+$modversion['author']      = _MI_TADSEARCH_AUTHOR;
+$modversion['credits']     = _MI_TADSEARCH_CREDITS;
+$modversion['help']        = 'page=help';
+$modversion['license']     = 'GPL see LICENSE';
+$modversion['image']       = "../../uploads/tad_search/{$tad_search_dirname}.png";
+$modversion['dirname']     = $tad_search_dirname;
 
 //---模組狀態資訊---//
-$modversion['release_date'] = '2024-12-12';
-$modversion['module_website_url'] = 'https://www.tad0616.net';
+$modversion['release_date']        = '2026-02-11';
+$modversion['module_website_url']  = 'https://www.tad0616.net';
 $modversion['module_website_name'] = _MI_TADSEARCH_AUTHOR_WEB;
-$modversion['module_status'] = 'release';
-$modversion['author_website_url'] = 'https://www.tad0616.net';
+$modversion['module_status']       = 'release';
+$modversion['author_website_url']  = 'https://www.tad0616.net';
 $modversion['author_website_name'] = _MI_TADSEARCH_AUTHOR_WEB;
-$modversion['min_php'] = '5.4';
-$modversion['min_xoops'] = '2.5.10';
+$modversion['min_php']             = '7.3';
+$modversion['min_xoops']           = '2.5.10';
 
 //---paypal資訊---//
 $modversion['paypal'] = [
-    'business' => 'tad0616@gmail.com',
-    'item_name' => 'Donation : ' . _MI_TAD_WEB,
-    'amount' => 0,
+    'business'      => 'tad0616@gmail.com',
+    'item_name'     => 'Donation : ' . _MI_TAD_WEB,
+    'amount'        => 0,
     'currency_code' => 'USD',
 ];
 
 //---安裝設定---//
-$modversion['onInstall'] = "include/onInstall.php";
-$modversion['onUpdate'] = "include/onUpdate.php";
+$modversion['onInstall']   = "include/onInstall.php";
+$modversion['onUpdate']    = "include/onUpdate.php";
 $modversion['onUninstall'] = "include/onUninstall.php";
 
 //---資料表架構---//
@@ -143,9 +147,9 @@ $modversion['tables'] = [
 $modversion['system_menu'] = 1;
 
 //---後台管理介面設定---//
-$modversion['hasAdmin'] = 1;
+$modversion['hasAdmin']   = 1;
 $modversion['adminindex'] = 'admin/main.php';
-$modversion['adminmenu'] = 'admin/menu.php';
+$modversion['adminmenu']  = 'admin/menu.php';
 
 //---前台主選單設定---//
 $modversion['hasMain'] = 1;
@@ -159,31 +163,31 @@ $modversion['templates'] = [
 //---區塊設定 (索引為固定值，若欲刪除區塊記得補上索引，避免區塊重複)---//
 $modversion['blocks'] = [
     1 => [
-        'file' => 'tad_search_show.php',
-        'name' => $tad_search_dirname . _MI_TAD_SEARCH_SHOW_BLOCK_NAME,
+        'file'        => 'tad_search_show.php',
+        'name'        => $tad_search_dirname . _MI_TAD_SEARCH_SHOW_BLOCK_NAME,
         'description' => $tad_search_dirname . _MI_TAD_SEARCH_SHOW_BLOCK_DESC,
-        'show_func' => $tad_search_dirname . '_show',
-        'template' => 'block_tad_search_show.tpl',
-        'edit_func' => $tad_search_dirname . '_show_edit',
-        'options' => "{$tad_search_dirname}|",
+        'show_func'   => $tad_search_dirname . '_show',
+        'template'    => 'block_tad_search_show.tpl',
+        'edit_func'   => $tad_search_dirname . '_show_edit',
+        'options'     => "{$tad_search_dirname}|",
     ],
     2 => [
-        'file' => 'tad_search_index.php',
-        'name' => $tad_search_dirname . _MI_TAD_SEARCH_INDEX_BLOCK_NAME,
+        'file'        => 'tad_search_index.php',
+        'name'        => $tad_search_dirname . _MI_TAD_SEARCH_INDEX_BLOCK_NAME,
         'description' => $tad_search_dirname . _MI_TAD_SEARCH_INDEX_BLOCK_DESC,
-        'show_func' => $tad_search_dirname . '_index',
-        'template' => 'block_tad_search_index.tpl',
-        'edit_func' => $tad_search_dirname . '_index_edit',
-        'options' => $tad_search_dirname,
+        'show_func'   => $tad_search_dirname . '_index',
+        'template'    => 'block_tad_search_index.tpl',
+        'edit_func'   => $tad_search_dirname . '_index_edit',
+        'options'     => $tad_search_dirname,
     ],
 ];
 
 //---偏好設定---//
 $modversion['config'][] = [
-    'name' => 'single_mode',
-    'title' => '_MI_TADSEARCH_SINGLE_MODE',
+    'name'        => 'single_mode',
+    'title'       => '_MI_TADSEARCH_SINGLE_MODE',
     'description' => '_MI_TADSEARCH_SINGLE_MODE_DESC',
-    'formtype' => 'textbox',
-    'valuetype' => 'int',
-    'default' => '0',
+    'formtype'    => 'textbox',
+    'valuetype'   => 'int',
+    'default'     => '0',
 ];

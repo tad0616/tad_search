@@ -133,25 +133,17 @@
             <{/if}>
         <{/if}>
 
-
-
-        <table
-        id="<{$table_id|default:''}>"
-        <{if ($can_modify || $can_add || $my_row) && $show_tools && (isset($smarty.get.mode) && $smarty.get.mode=="edit")}>
-        data-editable-emptytext="<{$smarty.const._MD_TADSEARCH_EMPTY}>"
-        data-editable-url="ajax.php"
-        data-editable-params="{op:'update_value', id:'<{$id|default:''}>'}"<{/if}>>
+        <table id="<{$table_id|default:''}>" <{if ($can_modify || $can_add || $my_row) && $show_tools && (isset($smarty.get.mode) && $smarty.get.mode=="edit")}> data-editable-emptytext="<{$smarty.const._MD_TADSEARCH_EMPTY}>" data-editable-url="ajax.php" data-editable-params="{op:'update_value', id:'<{$id|default:''}>'}"<{/if}>>
         </table>
 
-
         <script>
-            var data = <{$json|default:''}>;
+            let data<{$table_id|default:''}> = <{$json|default:''}>;
 
-            var $table = $('#<{$table_id|default:''}>');
-            const myData = [<{','|implode:$my_row}>];
+            let $table<{$table_id|default:''}> = $('#<{$table_id|default:''}>');
+            const myData<{$table_id|default:''}> = [<{','|implode:$my_row}>];
 
             $(function() {
-                $table.bootstrapTable({
+                $table<{$table_id|default:''}>.bootstrapTable({
                     idField: 'pkid',
                     toggle: 'table',
                     pagination: true,
@@ -177,7 +169,7 @@
                             title: '',
                             checkbox: true<{if !$can_del}>,
                             formatter:function(value, row, index) {
-                                if (myData.includes(row.pkid)) {
+                                if (myData<{$table_id|default:''}>.includes(row.pkid)) {
                                     return {disabled:false};
                                 }
                                 return {disabled: true};
@@ -208,7 +200,7 @@
                                 editable: {
                                     type: 'text'<{if !$can_modify}>,
                                     noEditFormatter: function(value, row, index) {
-                                        if (myData.includes(row.pkid)) {
+                                        if (myData<{$table_id|default:''}>.includes(row.pkid)) {
                                             return false;
                                         }
                                         if (value ===''){
@@ -222,7 +214,7 @@
                             },
                         <{/foreach}>
                         ],
-                    data: data
+                    data: data<{$table_id|default:''}>
                 });
             });
 
@@ -232,7 +224,7 @@
 
                 $('#add_button').click(function () {
                     $.post("ajax.php",{op:'add_data', id: <{$id|default:''}>},function(pkid){
-                        $table.bootstrapTable('insertRow', {
+                        $table<{$table_id|default:''}>.bootstrapTable('insertRow', {
                             index: 0,
                             row: {
                                 'state':'',
@@ -253,19 +245,19 @@
 
             <{if ($can_del || $can_add || $my_row) && $show_tools}>
                 $('#del_button').click(function () {
-                    const myData = [<{','|implode:$my_row}>];
-                    var ids = $.map($table.bootstrapTable('getSelections'), function (row) {
+                    const myData<{$table_id|default:''}> = [<{','|implode:$my_row}>];
+                    let ids = $.map($table<{$table_id|default:''}>.bootstrapTable('getSelections'), function (row) {
                         <{if $can_del|default:false}>
                             return row.pkid;
                         <{else}>
-                            if (myData.includes(row.pkid)) {
+                            if (myData<{$table_id|default:''}>.includes(row.pkid)) {
                                 return row.pkid;
                             }
                         <{/if}>
                     });
 
                     $.post("ajax.php",{op:'del_data', id: <{$id|default:''}>, ids: ids<{if $can_del|default:false}>, force: 1<{/if}>},function(){
-                        $table.bootstrapTable('remove', {
+                        $table<{$table_id|default:''}>.bootstrapTable('remove', {
                             field: 'pkid',
                             values: ids
                         });
