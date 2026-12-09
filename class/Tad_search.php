@@ -491,10 +491,10 @@ class Tad_search
         $add_groups = new \XoopsFormSelectGroup(_MD_TADSEARCH_ADD_PERM, "add_groups", false, Utility::get_perm($id, 'add'), 3, true);
         $xoopsTpl->assign("add_groups", $add_groups->render());
 
-        $modify_groups = new \XoopsFormSelectGroup(_MD_TADSEARCH_ADD_PERM, "modify_groups", false, Utility::get_perm($id, 'modify'), 3, true);
+        $modify_groups = new \XoopsFormSelectGroup(_MD_TADSEARCH_MODIFY_PERM, "modify_groups", false, Utility::get_perm($id, 'modify'), 3, true);
         $xoopsTpl->assign("modify_groups", $modify_groups->render());
 
-        $del_groups = new \XoopsFormSelectGroup(_MD_TADSEARCH_ADD_PERM, "del_groups", false, Utility::get_perm($id, 'del'), 3, true);
+        $del_groups = new \XoopsFormSelectGroup(_MD_TADSEARCH_DEL_PERM, "del_groups", false, Utility::get_perm($id, 'del'), 3, true);
         $xoopsTpl->assign("del_groups", $del_groups->render());
 
         $TadDataCenter = new TadDataCenter($mod_name);
@@ -518,7 +518,9 @@ class Tad_search
             Utility::xoops_security_check();
             $title         = trim(Request::getString('title', '', 'POST'));
             $content       = \XoopsModules\Tadtools\Wcag::amend(trim(Request::getText('content', '', 'POST')));
-            $columns_raw   = Request::getArray('columns', [], 'POST');
+            $columns_raw   = array_filter(Request::getArray('columns', [], 'POST'), static function ($k) {
+                return trim((string) $k) !== '';
+            }, ARRAY_FILTER_USE_KEY);
             $columns       = json_encode($columns_raw, JSON_UNESCAPED_UNICODE);
             $enable        = Request::getString('enable', '1', 'POST') === '0' ? '0' : '1';
             $view_groups   = Request::getArray('view_groups', [], 'POST');
@@ -555,16 +557,18 @@ class Tad_search
         Utility::query($sql, 'sssiss', $params);
 
         //取得最後新增資料的流水編號
-        $id = $xoopsDB->getInsertId();
+        $id = (int) $xoopsDB->getInsertId();
 
-        $TadDataCenter = new TadDataCenter($mod_name);
-        $TadDataCenter->set_col('config', $id);
-        $TadDataCenter->saveData();
+        if ($id > 0) {
+            $TadDataCenter = new TadDataCenter($mod_name);
+            $TadDataCenter->set_col('config', $id);
+            $TadDataCenter->saveData();
 
-        Utility::save_perm($view_groups, $id, 'view');
-        Utility::save_perm($add_groups, $id, 'add');
-        Utility::save_perm($modify_groups, $id, 'modify');
-        Utility::save_perm($del_groups, $id, 'del');
+            Utility::save_perm($view_groups, $id, 'view');
+            Utility::save_perm($add_groups, $id, 'add');
+            Utility::save_perm($modify_groups, $id, 'modify');
+            Utility::save_perm($del_groups, $id, 'del');
+        }
 
         return $id;
     }
@@ -612,10 +616,27 @@ class Tad_search
         //XOOPS表單安全檢查
         Utility::xoops_security_check(__FILE__, __LINE__);
 
-        $title         = trim(Request::getString('title', '', 'POST'));
-        $content       = \XoopsModules\Tadtools\Wcag::amend(trim(Request::getText('content', '', 'POST')));
-        $columns_raw   = Request::getArray('columns', [], 'POST');
-        $columns       = json_encode($columns_raw, JSON_UNESCAPED_UNICODE);
+        $title          = trim(Request::getString('title', '', 'POST'));
+        $content        = \XoopsModules\Tadtools\Wcag::amend(trim(Request::getText('content', '', 'POST')));
+        $columns_raw    = array_filter(Request::getArray('columns', [], 'POST'), static function ($k) {
+            return trim((string) $k) !== '';
+        }, ARRAY_FILTER_USE_KEY);
+        $columns_rename = Request::getArray('columns_rename', [], 'POST');
+
+        // 支援修改欄位名稱（同步維持欄位順序並記錄對應表，後續一併更新 data_center 第 1 列標題）
+        $renamed_columns = [];
+        $rename_map      = [];
+        foreach ($columns_raw as $old_title => $col_cfg) {
+            $target_title = isset($columns_rename[$old_title]) ? trim((string) $columns_rename[$old_title]) : (string) $old_title;
+            if ($target_title === '' || array_key_exists($target_title, $renamed_columns)) {
+                $target_title = (string) $old_title;
+            }
+            $renamed_columns[$target_title] = $col_cfg;
+            if ($target_title !== (string) $old_title) {
+                $rename_map[(string) $old_title] = $target_title;
+            }
+        }
+        $columns       = json_encode($renamed_columns, JSON_UNESCAPED_UNICODE);
         $enable        = Request::getString('enable', '1', 'POST') === '0' ? '0' : '1';
         $view_groups   = Request::getArray('view_groups', [], 'POST');
         $add_groups    = Request::getArray('add_groups', [], 'POST');
@@ -626,25 +647,44 @@ class Tad_search
         $uid         = ($xoopsUser) ? (int) $xoopsUser->uid() : 0;
         $update_date = date("Y-m-d H:i:s", xoops_getUserTimestamp(time()));
 
-        $sql = "UPDATE `" . $xoopsDB->prefix($mod_name) . "` SET
-            `title` = ?,
-            `content` = ?,
-            `columns` = ?,
-            `uid` = ?,
-            `update_date` = ?,
-            `enable` = ?
-            WHERE `id` = ?";
-        $params = [$title, $content, $columns, $uid, $update_date, $enable, $id];
-        Utility::query($sql, 'sssissi', $params);
+        if ($id > 0) {
+            $sql = "UPDATE `" . $xoopsDB->prefix($mod_name) . "` SET
+                `title` = ?,
+                `content` = ?,
+                `columns` = ?,
+                `uid` = ?,
+                `update_date` = ?,
+                `enable` = ?
+                WHERE `id` = ?";
+            $params = [$title, $content, $columns, $uid, $update_date, $enable, $id];
+            Utility::query($sql, 'sssissi', $params);
 
-        $TadDataCenter = new TadDataCenter($mod_name);
-        $TadDataCenter->set_col('config', $id);
-        $TadDataCenter->saveData();
+            // 若有欄位改名，同步更新 data_center 第 1 列（標題列）
+            if (!empty($rename_map)) {
+                $mid           = (int) $xoopsModule->mid();
+                $TadDataCenter = new TadDataCenter($mod_name);
+                $TadDataCenter->set_col('id', $id);
+                $heads_data = $TadDataCenter->getData('1');
+                $heads_row  = isset($heads_data['1']) && is_array($heads_data['1']) ? $heads_data['1'] : [];
+                foreach ($heads_row as $sort_idx => $head_val) {
+                    if (is_string($head_val) && isset($rename_map[$head_val])) {
+                        $upd_head_sql = "UPDATE `" . $xoopsDB->prefix("{$mod_name}_data_center") . "`
+                            SET `data_value` = ?
+                            WHERE `mid` = ? AND `col_name` = 'id' AND `col_sn` = ? AND `data_name` = '1' AND `data_sort` = ?";
+                        Utility::query($upd_head_sql, 'siii', [$rename_map[$head_val], $mid, $id, (int) $sort_idx]);
+                    }
+                }
+            }
 
-        Utility::save_perm($view_groups, $id, 'view');
-        Utility::save_perm($add_groups, $id, 'add');
-        Utility::save_perm($modify_groups, $id, 'modify');
-        Utility::save_perm($del_groups, $id, 'del');
+            $TadDataCenter = new TadDataCenter($mod_name);
+            $TadDataCenter->set_col('config', $id);
+            $TadDataCenter->saveData();
+
+            Utility::save_perm($view_groups, $id, 'view');
+            Utility::save_perm($add_groups, $id, 'add');
+            Utility::save_perm($modify_groups, $id, 'modify');
+            Utility::save_perm($del_groups, $id, 'del');
+        }
         return $id;
     }
 
@@ -721,7 +761,131 @@ class Tad_search
             redirect_header($_SERVER['PHP_SELF'], 3, _MD_TADSEARCH_NEED_TAD_BASE);
         }
 
-        $id = (int) $id;
+        $id        = (int) $id;
+        $is_append = ($id > 0 && $mode === 'append');
+
+        require_once XOOPS_ROOT_PATH . '/modules/tad_base/vendor/autoload.php';
+
+        $reader      = \PhpOffice\PhpSpreadsheet\IOFactory::createReader('Xlsx');
+        $spreadsheet = $reader->load($tmp_name);
+        $sheet       = $spreadsheet->getSheet(0);
+        // 使用 getHighestDataRow/Column 避開僅套用樣式或邊框的空白欄與空白列
+        $maxRow       = $sheet->getHighestDataRow();
+        $maxColLetter = $sheet->getHighestDataColumn();
+        $maxColumn    = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::columnIndexFromString($maxColLetter);
+        $tag_tokens   = ['[d]', '[dt]', '[p]', '[t]', '[n]', '(g)', '(h)', '(f)', '(e)', '(s)', '(n)', '(%)', '(=)', '(%%)', '(==)'];
+
+        // 接續模式：保留既有標題、欄位設定與舊資料，將新資料附加於後方
+        if ($is_append) {
+            $TadDataCenter->set_col('id', $id);
+            $existing_data  = $TadDataCenter->getData();
+            $existing_heads = isset($existing_data[1]) && is_array($existing_data[1]) ? $existing_data[1] : [];
+
+            if (!empty($existing_heads)) {
+                $existing_proj    = self::get($mod_name, ['id' => $id]);
+                $existing_columns = is_array($existing_proj['columns_arr'] ?? null) ? $existing_proj['columns_arr'] : [];
+                $max_existing_row = max(array_map('intval', array_keys($existing_data)));
+
+                // 讀出新檔第 1 列的有效欄位
+                $excel_headers = [];
+                for ($colIdx = 1; $colIdx <= $maxColumn; $colIdx++) {
+                    $cell        = $sheet->getCell([$colIdx, 1]);
+                    $val         = trim((string) $cell->getCalculatedValue());
+                    $clean_title = trim(str_replace($tag_tokens, '', $val));
+                    if ($val === '' || $clean_title === '') {
+                        continue;
+                    }
+                    $excel_headers[] = ['colIdx' => $colIdx, 'title' => $clean_title];
+                }
+
+                // 優先依欄位名稱對齊現有欄位；未對齊者（例如已將英文欄名改為中文）再依順序對應
+                $col_map      = []; // [現有欄索引 => Excel 1-based 欄索引]
+                $used_targets = [];
+                $unmatched    = [];
+                foreach ($excel_headers as $eh) {
+                    $matched_key = array_search($eh['title'], $existing_heads, true);
+                    if ($matched_key !== false && !isset($used_targets[$matched_key])) {
+                        $col_map[(int) $matched_key] = $eh['colIdx'];
+                        $used_targets[$matched_key]  = true;
+                    } else {
+                        $unmatched[] = $eh;
+                    }
+                }
+                $remaining_targets = array_values(array_diff(array_keys($existing_heads), array_keys($used_targets)));
+                foreach ($unmatched as $idx => $eh) {
+                    if (isset($remaining_targets[$idx])) {
+                        $col_map[(int) $remaining_targets[$idx]] = $eh['colIdx'];
+                    }
+                }
+
+                // 依現有欄位格式設定格式化並附加新列
+                $append_data = [];
+                $new_rows    = [];
+                $out_row     = $max_existing_row + 1;
+                for ($row = 2; $row <= $maxRow; $row++) {
+                    $row_values = [];
+                    $has_data   = false;
+                    foreach ($existing_heads as $col => $head_title) {
+                        $col_type = $existing_columns[$head_title]['type'] ?? '';
+                        if (!isset($col_map[$col])) {
+                            $row_values[$col] = '';
+                            continue;
+                        }
+                        $cell = $sheet->getCell([$col_map[$col], $row]);
+                        if ($col_type == _MD_TADSEARCH_DATE) {
+                            if (\PhpOffice\PhpSpreadsheet\Shared\Date::isDateTime($cell) && is_numeric($cell->getValue())) {
+                                $val = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($cell->getValue())->format('Y-m-d');
+                            } else {
+                                $val = $cell->getCalculatedValue();
+                            }
+                        } elseif ($col_type == _MD_TADSEARCH_DATETIME) {
+                            if (\PhpOffice\PhpSpreadsheet\Shared\Date::isDateTime($cell) && is_numeric($cell->getValue())) {
+                                $val = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($cell->getValue())->format('Y-m-d H:i:s');
+                            } else {
+                                $val = $cell->getCalculatedValue();
+                            }
+                        } elseif ($col_type == _MD_TADSEARCH_TEXT) {
+                            $val = $cell->getValue();
+                        } else {
+                            $val = $cell->getCalculatedValue();
+                        }
+
+                        $val = trim((string) $val);
+                        if ($col_type == _MD_TADSEARCH_PHONE && is_numeric($val) && strlen($val) == 9 && substr($val, 0, 1) == 9) {
+                            $val = "0{$val}";
+                        }
+                        if ($val !== '') {
+                            $has_data = true;
+                        }
+                        $row_values[$col] = $val;
+                    }
+
+                    if ($has_data) {
+                        $append_data[$out_row] = $row_values;
+                        $new_rows[]            = $out_row;
+                        $out_row++;
+                    }
+                }
+
+                if (!empty($append_data)) {
+                    $TadDataCenter->set_col('id', $id);
+                    $TadDataCenter->saveCustomData($append_data);
+
+                    // 合併新列號至目前管理者的 uid_row（保留既有紀錄）
+                    $uid = $xoopsUser ? (int) $xoopsUser->uid() : 0;
+                    if ($uid > 0) {
+                        $TadDataCenter->set_col('uid_row', $id);
+                        $old_my_row = array_filter(explode(',', (string) $TadDataCenter->getData($uid, 0)), static function ($v) {
+                            return $v !== '' && $v !== '0';
+                        });
+                        $merged_rows = array_values(array_unique(array_merge(array_map('intval', $old_my_row), $new_rows)));
+                        $TadDataCenter->saveCustomData([$uid => [implode(',', $merged_rows)]]);
+                    }
+                }
+                return $id;
+            }
+        }
+
         if (!empty($id)) {
             $TadDataCenter->set_col('id', $id);
             $TadDataCenter->delData();
@@ -729,23 +893,73 @@ class Tad_search
             $TadDataCenter->delData();
         } elseif (empty($id) || $mode == "store") {
             $title = pathinfo($orig_name, PATHINFO_FILENAME);
-            $id    = self::store(['title' => $title, 'enable' => 1]);
+            // 新匯入建立專案時預設給予管理員、註冊會員、訪客查詢權限
+            $id    = self::store(['title' => $title, 'enable' => 1, 'view_groups' => [1, 2, 3]]);
         }
 
-        require_once XOOPS_ROOT_PATH . '/modules/tad_base/vendor/autoload.php';
+        $xlsx_data  = $columns = $type = $my_row = [];
+        $valid_cols = []; // 有效欄位映射：[連續輸出欄索引 => Excel 1-based 欄索引]
 
-        $reader      = \PhpOffice\PhpSpreadsheet\IOFactory::createReader('Xlsx');
-        $spreadsheet = $reader->load($tmp_name);
-        $sheet       = $spreadsheet->getSheet(0);
-        $maxCell     = $sheet->getHighestRowAndColumn();
-        $maxColumn   = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::columnIndexFromString($maxCell['column']);
+        // 第 1 列：解析標題，忽略空白標題或去除標籤後為空的欄位
+        $out_col = 0;
+        for ($colIdx = 1; $colIdx <= $maxColumn; $colIdx++) {
+            $cell        = $sheet->getCell([$colIdx, 1]);
+            $val         = trim((string) $cell->getCalculatedValue());
+            $clean_title = trim(str_replace($tag_tokens, '', $val));
+            if ($val === '' || $clean_title === '') {
+                continue;
+            }
 
-        // 一次讀一列（PhpSpreadsheet 為 1-based 欄索引，存入資料仍維持 0-based 以相容既有資料）
-        $xlsx_data = $columns = $type = $my_row = [];
-        for ($row = 1; $row <= $maxCell['row']; $row++) {
-            // 讀出每一格
-            for ($colIdx = 1; $colIdx <= $maxColumn; $colIdx++) {
-                $col  = $colIdx - 1;
+            $valid_cols[$out_col] = $colIdx;
+
+            if (strpos($val, '[d]') !== false) {
+                $columns[$clean_title]['type'] = $type[$out_col] = _MD_TADSEARCH_DATE;
+            } elseif (strpos($val, '[dt]') !== false) {
+                $columns[$clean_title]['type'] = $type[$out_col] = _MD_TADSEARCH_DATETIME;
+            } elseif (strpos($val, '[p]') !== false) {
+                $columns[$clean_title]['type'] = $type[$out_col] = _MD_TADSEARCH_PHONE;
+            } elseif (strpos($val, '[t]') !== false) {
+                $columns[$clean_title]['type'] = $type[$out_col] = _MD_TADSEARCH_TEXT;
+            } elseif (strpos($val, '[n]') !== false) {
+                $columns[$clean_title]['type'] = $type[$out_col] = _MD_TADSEARCH_NAME;
+            }
+
+            if (strpos($val, '(g)') !== false) {
+                $columns[$clean_title]['groups'] = [2];
+            }
+
+            $columns[$clean_title]['hide']   = (strpos($val, '(h)') !== false) ? 1 : 0;
+            $columns[$clean_title]['filter'] = (strpos($val, '(f)') !== false) ? 1 : 0;
+
+            if (strpos($val, '(e)') !== false) {
+                $columns[$clean_title]['search'] = 'bind email';
+            } elseif (strpos($val, '(n)') !== false) {
+                $columns[$clean_title]['search'] = 'bind name';
+            } elseif (strpos($val, '(s)') !== false) {
+                $columns[$clean_title]['search'] = 'bind schoolcode';
+            } elseif (strpos($val, '(%)') !== false) {
+                $columns[$clean_title]['search'] = 'or like';
+            } elseif (strpos($val, '(=)') !== false) {
+                $columns[$clean_title]['search'] = 'or same';
+            } elseif (strpos($val, '(%%)') !== false) {
+                $columns[$clean_title]['search'] = 'and like';
+            } elseif (strpos($val, '(==)') !== false) {
+                $columns[$clean_title]['search'] = 'and same';
+            }
+
+            $xlsx_data[1][$out_col] = $clean_title;
+            $out_col++;
+        }
+        if (!empty($valid_cols)) {
+            $my_row[] = 1;
+        }
+
+        // 第 2 列起：僅讀取有效欄位，並略過整列皆為空白的資料列
+        $out_row = 2;
+        for ($row = 2; $row <= $maxRow; $row++) {
+            $row_values = [];
+            $has_data   = false;
+            foreach ($valid_cols as $col => $colIdx) {
                 $cell = $sheet->getCell([$colIdx, $row]);
 
                 if (isset($type[$col]) && $type[$col] == _MD_TADSEARCH_DATE) {
@@ -767,66 +981,20 @@ class Tad_search
                 }
 
                 $val = trim((string) $val);
-
-                if ($row == 1) {
-                    if (empty($val)) {
-                        continue;
-                    }
-                    $clean_title = str_replace(['[d]', '[dt]', '[p]', '[t]', '[n]', '(g)', '(h)', '(f)', '(e)', '(s)', '(n)', '(%)', '(=)', '(%%)', '(==)'], '', $val);
-
-                    if (strpos($val, '[d]') !== false) {
-                        $columns[$clean_title]['type'] = $type[$col] = _MD_TADSEARCH_DATE;
-                    } elseif (strpos($val, '[dt]') !== false) {
-                        $columns[$clean_title]['type'] = $type[$col] = _MD_TADSEARCH_DATETIME;
-                    } elseif (strpos($val, '[p]') !== false) {
-                        $columns[$clean_title]['type'] = $type[$col] = _MD_TADSEARCH_PHONE;
-                    } elseif (strpos($val, '[t]') !== false) {
-                        $columns[$clean_title]['type'] = $type[$col] = _MD_TADSEARCH_TEXT;
-                    } elseif (strpos($val, '[n]') !== false) {
-                        $columns[$clean_title]['type'] = $type[$col] = _MD_TADSEARCH_NAME;
-                    }
-
-                    if (strpos($val, '(g)') !== false) {
-                        $columns[$clean_title]['groups'] = [2];
-                    }
-
-                    if (strpos($val, '(h)') !== false) {
-                        $columns[$clean_title]['hide'] = 1;
-                    } else {
-                        $columns[$clean_title]['hide'] = 0;
-                    }
-
-                    if (strpos($val, '(f)') !== false) {
-                        $columns[$clean_title]['filter'] = 1;
-                    } else {
-                        $columns[$clean_title]['filter'] = 0;
-                    }
-
-                    if (strpos($val, '(e)') !== false) {
-                        $columns[$clean_title]['search'] = 'bind email';
-                    } elseif (strpos($val, '(n)') !== false) {
-                        $columns[$clean_title]['search'] = 'bind name';
-                    } elseif (strpos($val, '(s)') !== false) {
-                        $columns[$clean_title]['search'] = 'bind schoolcode';
-                    } elseif (strpos($val, '(%)') !== false) {
-                        $columns[$clean_title]['search'] = 'or like';
-                    } elseif (strpos($val, '(=)') !== false) {
-                        $columns[$clean_title]['search'] = 'or same';
-                    } elseif (strpos($val, '(%%)') !== false) {
-                        $columns[$clean_title]['search'] = 'and like';
-                    } elseif (strpos($val, '(==)') !== false) {
-                        $columns[$clean_title]['search'] = 'and same';
-                    }
-                    $val = $clean_title;
-                } else {
-                    if (isset($type[$col]) && $type[$col] == _MD_TADSEARCH_PHONE && is_numeric($val) && strlen($val) == 9 && substr($val, 0, 1) == 9) {
-                        $val = "0{$val}";
-                    }
+                if (isset($type[$col]) && $type[$col] == _MD_TADSEARCH_PHONE && is_numeric($val) && strlen($val) == 9 && substr($val, 0, 1) == 9) {
+                    $val = "0{$val}";
                 }
-
-                $xlsx_data[$row][$col] = $val;
+                if ($val !== '') {
+                    $has_data = true;
+                }
+                $row_values[$col] = $val;
             }
-            $my_row[] = $row;
+
+            if ($has_data) {
+                $xlsx_data[$out_row] = $row_values;
+                $my_row[]            = $out_row;
+                $out_row++;
+            }
         }
 
         self::update(['id' => $id], ['columns' => $columns]);

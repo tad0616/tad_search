@@ -78,7 +78,10 @@ define('_MD_TADSEARCH_BIND_EMAIL', 'Auto-binding Login Email');
 define('_MD_TADSEARCH_BIND_NAME', 'Auto-bind login name');
 define('_MD_TADSEARCH_BIND_SCHOOLCODE', 'Automatically bind the login school code');
 
-define('_MD_TADSEARCH_REIMPORT', 'Data re-import (will overwrite all old data)');
+define('_MD_TADSEARCH_REIMPORT', 'Data re-import');
+define('_MD_TADSEARCH_IMPORT_MODE', 'Import mode');
+define('_MD_TADSEARCH_IMPORT_REPLACE', 'Overwrite existing data (replaces all old rows and column settings)');
+define('_MD_TADSEARCH_IMPORT_APPEND', 'Append data (keeps existing rows and column settings, appends new rows)');
 define('_MD_TADSEARCH_IMPORT', 'Import');
 define('_MD_TADSEARCH_IMPORT_AND_ADD', 'Import an xlsx file and create a new project');
 define('_MD_TADSEARCH_IMPORT_XLSX', 'Import xlsx files');

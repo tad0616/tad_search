@@ -76,7 +76,9 @@
                     <tbody>
                         <{foreach from=$columns_arr|default:[] key=col_title item=column}>
                             <tr>
-                                <th scope="row"><{$col_title|default:''|escape:'html'}></th>
+                                <th scope="row">
+                                    <input type="text" name="columns_rename[<{$col_title|default:''|escape:'html'}>]" value="<{$col_title|default:''|escape:'html'}>" class="form-control" aria-label="<{$smarty.const._MD_TADSEARCH_COL}> <{$col_title|default:''|escape:'html'}>">
+                                </th>
                                 <td class="text-center">
                                     <div class="form-check form-check-inline">
                                         <label class="form-check-label">
@@ -189,6 +191,17 @@
     <{/if}>
     <form action="index.php" method="post" class="mb-3" enctype="multipart/form-data">
         <{$token_form|default:''}>
+        <fieldset class="mb-3">
+            <legend class="form-label fs-6 mb-2"><{$smarty.const._MD_TADSEARCH_IMPORT_MODE}></legend>
+            <div class="form-check mb-1">
+                <input class="form-check-input" type="radio" name="mode" id="import_mode_replace" value="replace" checked>
+                <label class="form-check-label" for="import_mode_replace"><{$smarty.const._MD_TADSEARCH_IMPORT_REPLACE}></label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="mode" id="import_mode_append" value="append">
+                <label class="form-check-label" for="import_mode_append"><{$smarty.const._MD_TADSEARCH_IMPORT_APPEND}></label>
+            </div>
+        </fieldset>
         <label for="excel_file" class="visually-hidden"><{$smarty.const._MD_TADSEARCH_REIMPORT}></label>
         <div class="input-group">
             <input type="file" name="excel_file" id="excel_file" accept=".xlsx" class="form-control">

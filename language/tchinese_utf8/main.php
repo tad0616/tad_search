@@ -83,7 +83,10 @@ define('_MD_TADSEARCH_BIND_EMAIL', '自動綁定登入者 Email');
 define('_MD_TADSEARCH_BIND_NAME', '自動綁定登入者姓名');
 define('_MD_TADSEARCH_BIND_SCHOOLCODE', '自動綁定登入者學校代碼');
 
-define('_MD_TADSEARCH_REIMPORT', '資料重新匯入（會覆蓋所有舊資料）');
+define('_MD_TADSEARCH_REIMPORT', '資料重新匯入');
+define('_MD_TADSEARCH_IMPORT_MODE', '匯入模式');
+define('_MD_TADSEARCH_IMPORT_REPLACE', '覆蓋舊資料（清除原有資料與欄位設定，以新檔重建）');
+define('_MD_TADSEARCH_IMPORT_APPEND', '接續資料（保留原有資料與欄位設定，將新資料附加於後方）');
 define('_MD_TADSEARCH_IMPORT', '匯入');
 define('_MD_TADSEARCH_IMPORT_AND_ADD', '匯入 xlsx 檔並建立新專案');
 define('_MD_TADSEARCH_IMPORT_XLSX', '匯入 xlsx 檔');
