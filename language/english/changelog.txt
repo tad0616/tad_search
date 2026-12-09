@@ -1,3 +1,13 @@
+tad_search 2.2 (Released 2026-12-09)
+====================================
+1. Enhanced security: added server-side permission and XOOPS token checks for inline editing/deleting, switched project deletion to POST with token, added token and file validation for Excel imports, parameterized SQL queries, and escaped outputs.
+2. Migrated Excel import/export from PHPExcel to PhpSpreadsheet (requires the tad_base module, with a prompt when not installed).
+3. Added compatibility for PHP 8.3-8.5, Smarty 3-5, and Bootstrap 5; fixed uninstall rename error and guest name-masking logic.
+4. Upgraded database tables to utf8mb4 and optimized inline edit queries with primary-key prefix conditions.
+5. Converted list and column-setup views to semantic tables with a modern-clean Teal Bootstrap-Table UI and WCAG AAA high-contrast keyboard accessibility.
+6. Fixed blank columns/rows being imported from Excel (creating "0"/"1" columns) and fixed a bug where importing/re-importing cleared group permissions across all projects.
+7. Added support for renaming column display titles (e.g., English to Chinese) in project settings and choosing between "Overwrite" or "Append" mode when re-importing Excel files.
+
 tad_search 2.1 (Released 2026-02-11)
 ====================================
 1. Fixed issue where table content failed to display for blocks installed after the second instance when duplicating blocks.

@@ -110,7 +110,8 @@ $modversion['image']       = "../../uploads/tad_search/{$tad_search_dirname}.png
 $modversion['dirname']     = $tad_search_dirname;
 
 //---模組狀態資訊---//
-$modversion['release_date']        = '2026-02-11';
+// release: 2026-12-09 v2.2
+$modversion['release_date']        = '2026-12-09';
 $modversion['module_website_url']  = 'https://www.tad0616.net';
 $modversion['module_website_name'] = _MI_TADSEARCH_AUTHOR_WEB;
 $modversion['module_status']       = 'release';
