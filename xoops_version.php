@@ -100,7 +100,7 @@ global $xoopsConfig;
 //---模組基本資訊---//
 $modversion['name'] = $tad_search_dirname . _MI_TADSEARCH_NAME;
 // $modversion['version'] = '1.4';
-$modversion['version']     = (isset($_SESSION['xoops_version']) && $_SESSION['xoops_version'] >= 20511) ? '2.2.0-Stable' : '2.2';
+$modversion['version']     = (isset($_SESSION['xoops_version']) && $_SESSION['xoops_version'] >= 20511) ? '2.3.0-Stable' : '2.3';
 $modversion['description'] = _MI_TADSEARCH_DESC;
 $modversion['author']      = _MI_TADSEARCH_AUTHOR;
 $modversion['credits']     = _MI_TADSEARCH_CREDITS;
@@ -117,8 +117,8 @@ $modversion['module_website_name'] = _MI_TADSEARCH_AUTHOR_WEB;
 $modversion['module_status']       = 'release';
 $modversion['author_website_url']  = 'https://www.tad0616.net';
 $modversion['author_website_name'] = _MI_TADSEARCH_AUTHOR_WEB;
-$modversion['min_php']             = '7.3';
-$modversion['min_xoops']           = '2.5.10';
+$modversion['min_php']             = '8.3';
+$modversion['min_xoops']           = '2.5.11';
 
 //---paypal資訊---//
 $modversion['paypal'] = [
