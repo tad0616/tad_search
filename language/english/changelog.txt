@@ -1,3 +1,8 @@
+tad_search 2.3 (Released 2026-12-28)
+====================================
+1. Raised the minimum requirements to PHP 8.3 and XOOPS 2.5.11.
+2. Fixed a "class Tad_search not found" error on front-end pages when the active-modules cache was out of date.
+
 tad_search 2.2 (Released 2026-12-09)
 ====================================
 1. Enhanced security: added server-side permission and XOOPS token checks for inline editing/deleting, switched project deletion to POST with token, added token and file validation for Excel imports, parameterized SQL queries, and escaped outputs.
