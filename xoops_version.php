@@ -100,7 +100,7 @@ global $xoopsConfig;
 //---模組基本資訊---//
 $modversion['name'] = $tad_search_dirname . _MI_TADSEARCH_NAME;
 // $modversion['version'] = '1.4';
-$modversion['version']     = (isset($_SESSION['xoops_version']) && $_SESSION['xoops_version'] >= 20511) ? '2.3.0-Stable' : '2.3';
+$modversion['version']     = (isset($_SESSION['xoops_version']) && $_SESSION['xoops_version'] >= 20511) ? '2.4.0-Stable' : '2.4';
 $modversion['description'] = _MI_TADSEARCH_DESC;
 $modversion['author']      = _MI_TADSEARCH_AUTHOR;
 $modversion['credits']     = _MI_TADSEARCH_CREDITS;

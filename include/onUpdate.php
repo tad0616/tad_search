@@ -18,7 +18,12 @@
  **/
 
 defined('XOOPS_ROOT_PATH') || exit('Restricted access');
-
+if (!class_exists('XoopsModules\Tadtools\Utility') && defined('XOOPS_ROOT_PATH') && file_exists(XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php')) {
+    require_once XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
+}
+if (file_exists(dirname(__DIR__) . '/preloads/autoloader.php')) {
+    require_once dirname(__DIR__) . '/preloads/autoloader.php';
+}
 $tad_search_dirname = basename(dirname(__DIR__));
 if (!preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $tad_search_dirname)) {
     return;
