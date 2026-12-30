@@ -1,3 +1,9 @@
+tad_search 2.4 (Released 2026-12-30)
+====================================
+1. Fixed blocks of copied modules (installed under a renamed directory) not being displayed on XOOPS 2.7.7 (please update the module once after replacing the files).
+2. Fixed blocks and module updates of copied modules possibly using outdated code from another copy's directory.
+3. Copied modules now show a message during installation or update when their blocks directory is not writable.
+
 tad_search 2.3 (Released 2026-12-28)
 ====================================
 1. Raised the minimum requirements to PHP 8.3 and XOOPS 2.5.11.

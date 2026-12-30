@@ -4,7 +4,7 @@ if (!class_exists('XoopsModules\Tadtools\Utility') && defined('XOOPS_ROOT_PATH')
     require_once XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
 }
 if (!class_exists('XoopsModules\Tad_search\Tad_search')) {
-    require XOOPS_ROOT_PATH . '/modules/tad_search/preloads/autoloader.php';
+    require dirname(__DIR__) . '/preloads/autoloader.php';
 }
 /**
  * Tad Search module
@@ -24,23 +24,41 @@ if (!class_exists('XoopsModules\Tad_search\Tad_search')) {
  * @version    $Id $
  **/
 
-$mod_name = basename(dirname(dirname(__FILE__)));
-if ($mod_name != 'tad_search' && preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $mod_name)) {
+$mod_name = basename(dirname(__DIR__));
+if ('tad_search' === $mod_name) {
+    if (!function_exists('tad_search_show')) {
+        function tad_search_show($options = '')
+        {
+            return tad_search_block_show($options);
+        }
+    }
+    if (!function_exists('tad_search_show_edit')) {
+        function tad_search_show_edit($options = '')
+        {
+            return tad_search_block_show_edit($options);
+        }
+    }
+} elseif (preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $mod_name)) {
+    // XOOPS 2.7.7 起，區塊函式必須宣告在該模組目錄的實體檔案中，由 include/clone_blocks.php 產生
+    if (is_file(__DIR__ . "/{$mod_name}_func.php")) {
+        require_once __DIR__ . "/{$mod_name}_func.php";
+    }
+    // 舊版 XOOPS 或目錄無法寫入時
     if (!function_exists("{$mod_name}_show")) {
         eval("function {$mod_name}_show(\$options){
-            return tad_search_show(\$options);
+            return tad_search_block_show(\$options);
         }");
     }
     if (!function_exists("{$mod_name}_show_edit")) {
         eval("function {$mod_name}_show_edit(\$options){
-            return tad_search_show_edit(\$options);
+            return tad_search_block_show_edit(\$options);
         }");
     }
 }
 
-//區塊主函式 (tad_search_show)
-if (!function_exists('tad_search_show')) {
-    function tad_search_show($options = '')
+//區塊主函式（tad_search 與所有複製品共用）
+if (!function_exists('tad_search_block_show')) {
+    function tad_search_block_show($options = '')
     {
         $mod_name = (string) ($options[0] ?? 'tad_search');
         if (!preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $mod_name)) {
@@ -53,9 +71,9 @@ if (!function_exists('tad_search_show')) {
     }
 }
 
-//區塊編輯函式 (tad_search_show_edit)
-if (!function_exists('tad_search_show_edit')) {
-    function tad_search_show_edit($options = '')
+//區塊編輯函式（tad_search 與所有複製品共用）
+if (!function_exists('tad_search_block_show_edit')) {
+    function tad_search_block_show_edit($options = '')
     {
         $selected_id = !empty($options[1]) ? (int) $options[1] : 1;
         $mod_name    = (string) ($options[0] ?? 'tad_search');

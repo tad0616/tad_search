@@ -36,6 +36,11 @@ function $function_name(\$module)
     XoopsModules\\Tadtools\\Utility::mk_dir(XOOPS_ROOT_PATH . \"/uploads/$tad_search_dirname/file\");
     XoopsModules\\Tadtools\\Utility::mk_dir(XOOPS_ROOT_PATH . \"/uploads/$tad_search_dirname/image\");
     XoopsModules\\Tadtools\\Utility::mk_dir(XOOPS_ROOT_PATH . \"/uploads/$tad_search_dirname/image/.thumbs\");
+    require_once XOOPS_ROOT_PATH . \"/modules/$tad_search_dirname/include/clone_blocks.php\";
+    if (!tad_search_clone_blocks(XOOPS_ROOT_PATH . \"/modules/$tad_search_dirname\") && method_exists('XoopsBlock', 'moduleBlockFunction')) {
+        \$module->setErrors(sprintf(_MI_TADSEARCH_CLONE_BLOCK_ERROR, 'modules/$tad_search_dirname/blocks'));
+        return false;
+    }
 
     return true;
 }

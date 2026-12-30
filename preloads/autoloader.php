@@ -5,7 +5,7 @@
  */
 spl_autoload_register(static function ($class) {
     // project-specific namespace prefix
-    $prefix = 'XoopsModules\\Tad_search';
+    $prefix = 'XoopsModules\\Tad_search\\';
 
     // base directory for the namespace prefix
     $baseDir = dirname(__DIR__) . '/class/';

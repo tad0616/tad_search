@@ -100,7 +100,7 @@ global $xoopsConfig;
 //---模組基本資訊---//
 $modversion['name'] = $tad_search_dirname . _MI_TADSEARCH_NAME;
 // $modversion['version'] = '1.4';
-$modversion['version']     = (isset($_SESSION['xoops_version']) && $_SESSION['xoops_version'] >= 20511) ? '2.3.0-Stable' : '2.3';
+$modversion['version']     = (isset($_SESSION['xoops_version']) && $_SESSION['xoops_version'] >= 20511) ? '2.4.0-Stable' : '2.4';
 $modversion['description'] = _MI_TADSEARCH_DESC;
 $modversion['author']      = _MI_TADSEARCH_AUTHOR;
 $modversion['credits']     = _MI_TADSEARCH_CREDITS;
@@ -110,9 +110,10 @@ $modversion['image']       = "../../uploads/tad_search/{$tad_search_dirname}.png
 $modversion['dirname']     = $tad_search_dirname;
 
 //---模組狀態資訊---//
-// release: 2026-12-28 v2.3.0 (r2)
-$modversion['release_date']        = '2026-12-28';
+// release: 2026-12-30 v2.4.0
+$modversion['release_date']        = '2026-12-30';
 $modversion['module_website_url']  = 'https://www.tad0616.net';
+$modversion['module_github_repository'] = 'tad0616/' . basename(__DIR__);
 $modversion['module_website_name'] = _MI_TADSEARCH_AUTHOR_WEB;
 $modversion['module_status']       = 'release';
 $modversion['author_website_url']  = 'https://www.tad0616.net';
